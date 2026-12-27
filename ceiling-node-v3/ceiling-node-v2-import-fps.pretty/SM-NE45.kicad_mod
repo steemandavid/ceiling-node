@@ -1,0 +1,113 @@
+(footprint "SM-NE45"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "SMD CHIP INDUCTOR\n\n3.2 x 4.2 x 3.2 mm")
+	(property "Reference" "REF**"
+		(at -2.081 -1.751 0)
+		(layer "F.SilkS")
+		(uuid "0032776f-976d-45ee-a613-d2263083c75b")
+		(effects
+			(font
+				(size 1.1684 1.1684)
+				(thickness 0.1016)
+			)
+			(justify left bottom)
+		)
+	)
+	(property "Value" "SM-NE45"
+		(at -2.081 3.005 0)
+		(layer "F.Fab")
+		(uuid "b225db38-65e7-4f88-96cf-16d736b43807")
+		(effects
+			(font
+				(size 1.1684 1.1684)
+				(thickness 0.1016)
+			)
+			(justify left bottom)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "167f5a93-a1ba-4ac3-ab9d-a5f08ef4cc53")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "494c537f-13d0-43a4-82aa-1924579754cf")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line
+		(start -2 -1.5)
+		(end -2 1.5)
+		(stroke
+			(width 0.2032)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "ebe79e75-f304-45ac-b396-c84ef5e00ec2")
+	)
+	(fp_line
+		(start -2 1.5)
+		(end 2 1.5)
+		(stroke
+			(width 0.2032)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "58b0ed12-76c8-4c3b-96dc-200fe6f14c9e")
+	)
+	(fp_line
+		(start 2 -1.5)
+		(end -2 -1.5)
+		(stroke
+			(width 0.2032)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "91fb65e0-c443-4159-ac64-a055627c4118")
+	)
+	(fp_line
+		(start 2 1.5)
+		(end 2 -1.5)
+		(stroke
+			(width 0.2032)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "e5772c73-f8d4-43c1-a6b1-fb566ce44e6e")
+	)
+	(pad "1" smd rect
+		(at -2.15 0)
+		(size 1.2 2.7)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(solder_mask_margin 0.0508)
+		(solder_paste_margin 0)
+		(thermal_bridge_angle 0)
+		(uuid "7f51b73d-3841-445d-b03b-f95c8b65b49d")
+	)
+	(pad "2" smd rect
+		(at 2.15 0)
+		(size 1.2 2.7)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(solder_mask_margin 0.0508)
+		(solder_paste_margin 0)
+		(thermal_bridge_angle 0)
+		(uuid "1ff4001a-ff5f-4147-a03f-404f19da1c34")
+	)
+	(embedded_fonts no)
+)

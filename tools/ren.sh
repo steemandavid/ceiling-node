@@ -1,0 +1,3 @@
+T=/tmp/claude-1000/s/099863721060/scratchpad; cd /home/john/claudecode/projects/ceiling-node/ceiling-node-v4; N=ceiling-node-v4
+kicad-cli pcb drc --format report --severity-all -o $T/drc.txt $N.kicad_pcb | tail -2; grep -E '^\[' $T/drc.txt | sed 's/:.*//' | sort | uniq -c
+kicad-cli pcb render --side top --background opaque --use-board-stackup-colors --quality basic -w 1500 --height 1500 --zoom 1.0 -o $T/r/top.png $N.kicad_pcb >/dev/null 2>&1; kicad-cli pcb render --side bottom --background opaque --quality basic -w 1500 --height 1500 -o $T/r/bot.png $N.kicad_pcb >/dev/null 2>&1; ls -la $T/r/top.png $T/r/bot.png

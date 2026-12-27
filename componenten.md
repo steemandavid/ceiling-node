@@ -1,0 +1,64 @@
+# Ceiling node: componentenkeuze (goedgekeurd door David op 27/12/2026)
+
+Voorraad en stuksprijs (USD, kleinste afname) uit de JLCPCB-catalogus op 27/12/2026. Vóór het bestellen opnieuw nakijken.
+
+| Functie | Keuze | JLCPCB | Voorraad | Prijs | Opmerking |
+|---|---|---|---|---|---|
+| Processor | ESP32-S3-WROOM-1-N16R8 | C2913202 | 26880 | 5,44 | GPIO35-37 niet bruikbaar; antenne aan printrand, kamerzijde |
+| Temperatuur, vocht | SHT40-AD1B-R2 | C2909890 | 5904 | 1,65 | |
+| Luchtdruk | SPA06-003 | C30589048 | 59667 | 0,74 | |
+| Licht | LTR-303ALS-01 | C364577 | 7862 | 0,53 | |
+| CO2 (enkel werkkamer, 4 slaapkamers, woonkamer = 6 stuks) | SCD40-D-R2 | C3659421 | 1895 | 15,87 | ook C3037696 (R1): 758 stuks, 15,63 |
+| CO2, niet gekozen alternatief | STCC4-D-R3 | C49191471 | 1839 | 11,30 | minder nauwkeurig, gevoelig voor lokale warmte |
+| Microfoon | ICS-43434 | C5656610 | 2999 | 4,24 | |
+| Versterker | MAX98357AETE+T | C910544 | 25117 | 1,25 | 1,4 W aan 8 ohm |
+| Zoemer | MLT-8530 | C94599 | 32887 | 0,20 | passief, via 2,2 ohm op 5 V; vervangt CEM-1203 (nog 45 stuks) |
+| RGB | 4x WS2812B-B-V6 | C52941391 | 75746 | 0,09 | |
+| Niveau-omzetter | SN74AHCT1G125DBVR | C7484 | 11198 | 0,13 | |
+| Noodlicht | 3x XL-2835UWC-05 in serie | C2843881 | 232590 | 0,02 | koudwit |
+| IR-ontvanger | IRM-H638T/TR2 | C91447 | 103666 | 0,25 | kijkrichting controleren bij de printlay-out |
+| IR-zender (breed, ±60°) | 6x VSMY5940X01 | C6326600 | 3001 | 1,06 | vervangt TSAL6400 |
+| 3,3 V voor SCD40 en microfoon | AP2112K-3.3TRG1 | C51118 | 50031 | 0,17 | |
+| Regelaar 5 V (2x) | AP63205WU-7 | C2071056 | 24107 | 0,46 | 2 A, 3,8-32 V in |
+| Regelaar 3,3 V | AP63203WU-7 | C780769 | 1258 | 1,44 | 2 A, 3,8-32 V in |
+| MOSFET N | AO3400A | C20917 | 1176333 | 0,08 | basic part |
+| MOSFET P (accu-omschakeling) | 2x AO3407A | C15155 | 82970 | 0,10 | |
+| Spanningsbewaker | TLV431ASN1T1G (onsemi, 16 V) | C127592 | 10797 | 0,18 | niet de TI-versie: die verdraagt maar 6 V |
+| 5 V uit in spaarstand | TPS22918DBVR | C131941 | 14540 | 0,34 | |
+| Klemmen 3,5 mm | KF350-3.5-2P | C474892 | 20324 | 0,12 | |
+| Klemmen 3,5 mm (UPS, PIR) | KF350-3.5-3P | C474893 | 10083 | | |
+
+Zelf te monteren: HC-SR501 (in huis), sirene (rond, 52 mm, 48 mm hoog), UPS-module met 18650.
+Voeding: waarschijnlijk 13,8 V; elco's op de ingang 25 V.
+Aantal: ca 20 nodes.
+Volledige lijst met alle kleine onderdelen: ceiling-node-v4/ceiling-node-v4-bom.csv.
+Na meting van de laadstroom van de UPS-module: zekeringen F1-F3 (1,1 A per stuk) en regelaar U2 (max. 2 A) nakijken.
+
+## HC-SR501: maatregelen tegen valse meldingen
+- Voeding 5 V (module aanvaardt 4,5-20 V, eigen 3,3V-regelaar), van de 5 V die ook in spaarstand aan blijft.
+- Vooraf op elke module: keramische condensator tussen pin 12 en 13 van de BISS0001 (2OUT en 2IN-). Dit is een laagdoorlaatfilter,
+  parallel met de bestaande terugkoppeling (volgens het voorbeeldschema in de datasheet 1 Mohm // 10 nF).
+  Kantelfrequentie: origineel ca 16 Hz, +47 nF 2,8 Hz, +100 nF 1,4 Hz, +220 nF 0,7 Hz.
+- Op de node: 100 ohm + 100 uF in de voeding van de PIR, 1 kohm + 100 nF aan de uitgang bij de ESP.
+- Zo ver mogelijk van de antenne, korte draden.
+
+## Toegevoegd in v4.2 (27/12/2026)
+
+| Functie | Onderdeel | LCSC | Voorraad | Prijs $ |
+|---|---|---|---|---|
+| Herstelbare zekering (3x) | SMD1812P110TF/24 | C20999 | 5901 | 0,14 |
+| Overspanning ingang | SMBJ15CA | C78809 | 21051 | 0,13 |
+| Polariteitsbrug N-FET (2x, met 2x AO3407A) | AO3404A | C30010 | 16410 | 0,10 |
+| Smoorspoel ingang | ACM7060-701-2PL-TL01 | C78246 | 48047 | 0,77 |
+| Spoel ingangsfilter 10 uH | SWPA6045S100MT | C79272 | 23063 | 0,07 |
+| ESD-diode (4x) | PESD5V0S1BA | C19224 | 194538 | 0,06 |
+| Statusled groen | NCD0805G1 | C84260 | 367711 | 0,02 |
+
+Print: wit soldeermasker, zwarte opdruk. J10 (uitbreiding) blijft onbestukt.
+
+## Toegevoegd in v4.3 (27/12/2026)
+
+| Functie | Onderdeel | LCSC | Voorraad | Prijs $ |
+|---|---|---|---|---|
+| Klapferriet op de voedingskabel (los onderdeel, niet door JLCPCB te plaatsen) | TDK ZCAT3035-1330-BK, opening 13 mm | C383425 | 323 | 2,33 |
+| Lage 100 uF voor C24 en C47 | TAJC107K010RNJ (tantaal 10 V) | C8649 | 137746 | 0,40 |
