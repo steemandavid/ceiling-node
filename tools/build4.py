@@ -291,7 +291,7 @@ S('Sensor_Humidity','SHT4x','U8','SHT40-AD1B',146,18,lcsc='C2909890',mpn='SHT40-
 S(PL,'SPA06-003','U9','SPA06-003',168,18,lcsc='C30589048',mpn='SPA06-003',rp=(170.5,14.2),vp=(170.5,15)); I2C(164,17,16,'l')
 W((168,14),(169,14)); P('+3V3',168,14); W((168,21),(169,21)); P('GND',168,21); W((164,18),(163,18),(163,19),(164,19)); W((163,18),(162,18)); L('+3V3',162,18,'l','input')
 S('Sensor_Optical','LTR-303ALS-01','U10','LTR-303ALS-01',190,18,lcsc='C364577',mpn='LTR-303ALS-01',rp=(192.5,13.4),vp=(192.5,14.2)); I2C(186,17,19,'l'); P('+3V3',190,14); P('GND',190,22); NC(194,18)
-S('Sensor_Gas','SCD40-D-R2','U11','SCD40-D-R2',210,18,lcsc='C3659421',mpn='SCD40-D-R2',rp=(212.5,14.2),vp=(212.5,15),note='Enkel plaatsen op 6 van de 20 printen'); I2C(214,17,18,'r'); P('+3V3_A',210,15); P('GND',210,21)
+S('Sensor_Gas','SCD40-D-R2','U11','SCD40-D-R2',210,18,lcsc='C3659421',mpn='SCD40-D-R2',rp=(212.5,14.2),vp=(212.5,15),note='Niet plaatsen (DNP). Zelf solderen op 6 van de 20 printen',dnp=True); I2C(214,17,18,'r'); P('+3V3_A',210,15); P('GND',210,21)
 T('Adressen: SHT40 0x44, SPA06 0x77, LTR-303 0x29, SCD40 0x62.\nU11 (SCD40) enkel voor werkkamer, 4 slaapkamers en woonkamer.\nCondensatoren elk vlak bij hun sensor plaatsen.',186,31)
 P('+3V3',136,31); W((136,31),(151,31)); W((136,34),(151,34)); P('GND',136,34)
 for i,v in enumerate(('100n','100n','100n','1u')): V(v,136+5*i,31)

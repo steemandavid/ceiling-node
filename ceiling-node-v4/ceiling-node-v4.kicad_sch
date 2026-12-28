@@ -31048,7 +31048,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "1a471688-870c-5d58-a58d-3805df8d79f1")
 		(property "Reference" "U11"
 			(at 539.75 36.068 0)
@@ -31118,7 +31118,7 @@
 				(justify left)
 			)
 		)
-		(property "Opmerking" "Enkel plaatsen op 6 van de 20 printen"
+		(property "Opmerking" "Niet plaatsen (DNP). Zelf solderen op 6 van de 20 printen"
 			(at 533.4 45.72 0)
 			(hide yes)
 			(effects

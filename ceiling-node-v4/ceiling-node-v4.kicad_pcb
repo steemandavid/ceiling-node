@@ -25096,7 +25096,7 @@
 			)
 		)
 		(path "/1a471688-870c-5d58-a58d-3805df8d79f1")
-		(attr smd)
+		(attr smd dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -5.16 -3.185)

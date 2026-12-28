@@ -63,7 +63,7 @@
 "U8","SHT40-AD1B","Sensor_Humidity:Sensirion_DFN-4_1.5x1.5mm_P0.8mm_SHT4x_NoCentralPad","C2909890","SHT40-AD1B-R2","1",""
 "U9","SPA06-003","Package_LGA:Bosch_LGA-8_2x2.5mm_P0.65mm_ClockwisePinNumbering","C30589048","SPA06-003","1",""
 "U10","LTR-303ALS-01","OptoDevice:Lite-On_LTR-303ALS-01","C364577","LTR-303ALS-01","1",""
-"U11","SCD40-D-R2","Sensor:Sensirion_SCD4x-1EP_10.1x10.1mm_P1.25mm_EP4.8x4.8mm","C3659421","SCD40-D-R2","1",""
+"U11","SCD40-D-R2","Sensor:Sensirion_SCD4x-1EP_10.1x10.1mm_P1.25mm_EP4.8x4.8mm","C3659421","SCD40-D-R2","1","DNP"
 "U12","MP34DT05-A","ceiling-node-v4:MP34DT05-A","C2688664","MP34DT05TR-A","1",""
 "U13","MAX98357AETE+T","Package_DFN_QFN:TQFN-16-1EP_3x3mm_P0.5mm_EP1.23x1.23mm","C910544","MAX98357AETE+T","1",""
 "U14","74AHCT1G125","Package_TO_SOT_SMD:SOT-23-5","C7484","SN74AHCT1G125DBVR","1",""

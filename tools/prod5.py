@@ -13,7 +13,7 @@ b=pcbnew.LoadBoard(PCB); jlc=collections.OrderedDict(); zelf=collections.Ordered
 key=lambda r:(re.match(r'\D+',r)[0],int(re.search(r'\d+',r)[0]))
 for f in sorted(b.GetFootprints(),key=lambda f:key(f.GetReference())):
     r=f.GetReference()
-    if r[:2]=='TP' or r in('M1',) or f.IsDNP(): continue
+    if r[:2]=='TP' or r in('M1',) or (f.IsDNP() and r!='U11'): continue
     fl={q.GetName():q.GetText() for q in f.GetFields()}; lc=fl.get('LCSC',''); hand=f.IsFlipped()
     if not lc: mis.append(r)
     val=f.GetValue() if r[0]!='J' or not hand else 'Schroefklem 3,5 mm'; nm_=r if r[0]!='J' or not hand else f'{r} ({f.GetValue()})'
