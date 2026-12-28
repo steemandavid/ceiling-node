@@ -84,7 +84,7 @@ Print: wit soldeermasker, zwarte opdruk. J10 (uitbreiding) blijft onbestukt.
 
 - USB-connector van onderaan naar linksboven, bij de ESP32. Microfoon van linksboven naar rechtsonder de CO2-sensor.
 
-- Eén bestelling van 20 gelijke printen bij JLCPCB, zonder SCD40 (U11). Die wordt op 6 nodes zelf gesoldeerd (hete lucht of kookplaat). Reden: laadkosten van $1,53 per soort onderdeel en opstartkosten gelden per bestelling.
+- Eén bestelling van 20 gelijke printen bij JLCPCB, zonder SCD40 (U11, "do not populate" in schema en print). Die wordt op 6 nodes zelf gesoldeerd (hete lucht of kookplaat). Reden: laadkosten van $1,53 per soort onderdeel en opstartkosten gelden per bestelling.
 
 ## Processormodule
 

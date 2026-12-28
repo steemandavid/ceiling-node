@@ -8,7 +8,7 @@ A round 100 mm ESP32-S3 board for the ceiling, running ESPHome with Home Assista
 
 ## Functions
 
-- Motion (HC-SR501), temperature, humidity, air pressure, light, optional CO2 (SCD40)
+- Motion (HC-SR501), temperature, humidity, air pressure, light, optional CO2 (SCD40, not fitted by default, hand-soldered)
 - Voice assistant with on-device wake word, speaker, buzzer
 - Siren output, smoke detector contact input
 - RGB night light, white emergency light, dimmable status LED
@@ -25,6 +25,7 @@ A round 100 mm ESP32-S3 board for the ceiling, running ESPHome with Home Assista
 | `esphome/` | Firmware, memory measurements and known conflicts |
 | `functionele-specificatie.md` | Functional specification |
 | `componenten.md`, `datasheetcontrole.md` | Component choices and datasheet checks |
+| `changelog.md` | Session changelog |
 | `tools/` | Scripts that generated the design (paths are machine-specific) |
 | `ceiling-node-v3/` | Superseded version |
 
