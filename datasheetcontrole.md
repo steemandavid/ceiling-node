@@ -1,4 +1,4 @@
-# Controle datasheets en footprints, ceiling-node v4.3 (27/12/2026)
+# Controle datasheets en footprints, ceiling-node v4.4 (28/12/2026)
 
 Alles is op papier gecontroleerd (datasheet, footprint, ERC, DRC). Er is nog niets gebouwd of gemeten.
 
@@ -6,7 +6,7 @@ Alles is op papier gecontroleerd (datasheet, footprint, ERC, DRC). Er is nog nie
 
 | Onderdeel | Probleem | Aanpassing |
 |---|---|---|
-| Microfoon ICS-43434 (U12) | Geluidsopening zit onderaan de behuizing | Op de achterkant, met geluidsgat door de print; 100k naar GND op de datalijn (R17) |
+| Microfoon (U12) | ICS-43434 heeft de opening onderaan en kan dus niet zonder gat op de voorkant | Vervangen door MP34DT05-A (opening bovenaan, PDM); 100k naar GND op de datalijn (R17) |
 | CO2-sensor SCD40 (U11) | Voeding mag max. 30 mV schommelen, piek ca. 205 mA | Eigen 3,3 V-regelaar AP2112K-3.3 (U16), ook voor de microfoon |
 | Versterker MAX98357A (U13) | Aan/uit-pin mag niet boven zijn eigen voeding komen, en die gaat uit in spaarstand | 10k in serie (R18) |
 | IR-zender TSAL6400 | Bundel van maar ±25°, recht naar de vloer | 6x VSMY5940X01, ±60°, verspreid over de rand; ca. 105 mA per reeks |
@@ -46,23 +46,34 @@ Footprints: van elk type zijn padnummers, afmetingen en polariteit naast de data
 
 ## Mechanisch
 
-- Print Ø 100 mm, 1,6 mm dik; achterkant enkel onderdelen binnen Ø 66 mm (gat Ø 70 mm).
-- Hoogste onderdelen achteraan 8,8 mm (klemmen). Vooraan 6,5 mm (SCD40); de elko's van 7,7 mm staan enkel nog achteraan (C24 en C47 zijn nu tantaal, ca. 2,8 mm).
-- USB-C onderaan de voorkant, BOOT links en RESET rechts; stekker gaat zijdelings in, evenwijdig met het plafond. Stekkerbehuizing max. ca. 6,4 mm dik.
+- Print Ø 100 mm, 1,6 mm dik. Achterkant: enkel schroefklemmen, C1 en C4, binnen het gat van Ø 70 mm; daarnaast testpads.
+- Hoogste onderdelen achteraan 8,8 mm (klemmen), vooraan 6,5 mm (SCD40).
+- USB-C onderaan de voorkant, BOOT links en RESET rechts; stekker gaat zijdelings in.
 - Lensgat Ø 23,5 mm voor de HC-SR501, module 32 x 24 mm erachter.
-- 4 schroefgaten M3 (Ø 3,2 mm) voor de 3D-geprinte houder, op x = +/-26,7 en y = +/-12,5 mm van het midden (rechthoek 53,4 x 25 mm, straal 29,5 mm). Rond elk gat is Ø 7 mm vrij voor schroefkop en afstandsbus.
-- 6 IR-leds op 0, 60, 120, 180, 240 en 300 graden, straal 45,4 mm.
-- 26 testpads op de achterkant, met naam ernaast.
+- Twee openingen voor de sirene, elk 15,4 x 24,6 mm (357 mm2 per kant).
+- Geen schroefgaten meer. De houder kan met haakjes in de uiteinden van de openingen klikken.
+- SHT40 (U8) en SPA06 (U9) staan op een eiland met freesgleuven van 1,5 mm rondom, zonder massavlak.
+- U13 heeft een eigen 3D-model; het model uit KiCad bestond niet.
+- 6 IR-leds op 0, 60, 120, 180, 240 en 300 graden. 26 testpads achteraan.
+
+## Spoorbreedte
+
+- Doel: 1,5 mm voor ingang en 12 V, 1,0 mm voor 5 V en 3,3 V; smaller bij de aansluitingen en op enkele krappe doorgangen.
+- Smaller dan 0,6 mm: 12 V 3,4 mm, UPS_OUT 1,9 mm, +5V_UPS 2,2 mm, 5 V 1,4 mm, geschakelde 5 V 2,5 mm (telkens samen over de hele print). 3,3 V: 23 mm, vooral bewust dun naar het sensoreiland.
 
 ## Eindcontrole
 
 - ERC: 0 fouten, 1 onschuldige waarschuwing (thermisch vlak van U13).
-- Plaatsing: geen overlappende onderdelen, geen kortsluitingen, geen randfouten. Resterend: 12 gaatjes van 0,2 mm in de standaardfootprint van de ESP32 (bij het routeren nakijken) en overlappende opdruk (cosmetisch).
-- Gerouteerd op 4 lagen: 0 open verbindingen, 0 kortsluitingen, 0 afstandsfouten tussen sporen. De netten komen overeen met het schema.
-- Laag 2 is een ononderbroken massavlak (6230 mm2, zonder sporen). Ruim 360 extra massavia's.
+- DRC: 0 open verbindingen, 0 kortsluitingen, 0 afstandsfouten. De netten komen overeen met het schema; de 199 pariteitsmeldingen gaan enkel over tekstvelden (Description, Datasheet).
+- Laag 2 is een massavlak zonder sporen.
 - Schakelsporen van de drie omvormers: 2,8 tot 4,5 mm, enkel op de bovenlaag.
-- Resterende meldingen in KiCad, niet storend: 10 losse sporeindjes, 1 massaklem (J3) met een los koperstukje op de achterlaag, 4x 0,2994 in plaats van 0,3000 mm van koper tot rand (afronding bij het opvullen), USB-opdruk aan de rand, opdruk van U9 over een soldeervlak.
+- Resterende meldingen: 12 losse sporeindjes, 1 losse via, 3 massa-aansluitingen (J3, J9, R23) met minder koperbruggen op de voorkant, opdruk van U9 op een soldeervlak en USB-opdruk aan de rand.
 - Nog niet nagekeken: draairichting van de onderdelen in de plaatsingsviewer van JLCPCB.
+
+## USB
+
+- D+ 89 mm en D- 85 mm, over 11 en 9 via's, van USB-C onderaan naar de ESP32 bovenaan. De ESP32-S3 werkt op USB full speed (12 Mbit/s). Niet als 90 ohm-paar uitgevoerd; testen op het prototype.
+- Terugvaloptie: testpads TXD en RXD met de knoppen BOOT en RESET.
 
 ## Storing (zendamateur) en ESD
 

@@ -304,26 +304,7 @@
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "priority": 0,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 0.8,
-        "tuning_profile": "",
-        "via_diameter": 0.6,
-        "via_drill": 0.3,
-        "wire_width": 6
-      },
-      {
-        "bus_width": 12,
-        "clearance": 0.15,
-        "diff_pair_gap": 0.2,
-        "diff_pair_via_gap": 0.25,
-        "diff_pair_width": 0.2,
-        "line_style": 0,
-        "microvia_diameter": 0.3,
-        "microvia_drill": 0.1,
-        "name": "Mid",
-        "pcb_color": "rgba(0, 0, 0, 0.000)",
-        "priority": 0,
-        "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 0.35,
+        "track_width": 1.5,
         "tuning_profile": "",
         "via_diameter": 0.6,
         "via_drill": 0.3,
@@ -342,7 +323,7 @@
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "priority": 0,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 0.6,
+        "track_width": 1.5,
         "tuning_profile": "",
         "via_diameter": 0.6,
         "via_drill": 0.3,
@@ -357,11 +338,30 @@
         "line_style": 0,
         "microvia_diameter": 0.3,
         "microvia_drill": 0.1,
-        "name": "V5",
+        "name": "V1",
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "priority": 0,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 0.4,
+        "track_width": 1.0,
+        "tuning_profile": "",
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.15,
+        "diff_pair_gap": 0.2,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "Mid",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 0,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.5,
         "tuning_profile": "",
         "via_diameter": 0.6,
         "via_drill": 0.3,
@@ -403,7 +403,7 @@
         "pattern": "IN_B"
       },
       {
-        "netclass": "Ingang",
+        "netclass": "V12",
         "pattern": "+VBR"
       },
       {
@@ -424,39 +424,39 @@
       },
       {
         "netclass": "V12",
-        "pattern": "Net-(D4-A)"
-      },
-      {
-        "netclass": "V12",
-        "pattern": "Net-(U2-SW)"
-      },
-      {
-        "netclass": "V12",
-        "pattern": "Net-(U3-SW)"
-      },
-      {
-        "netclass": "V12",
-        "pattern": "Net-(U4-SW)"
-      },
-      {
-        "netclass": "V12",
         "pattern": "+5V_UPS"
       },
       {
-        "netclass": "V5",
+        "netclass": "V1",
         "pattern": "+5V"
       },
       {
-        "netclass": "V5",
+        "netclass": "V1",
         "pattern": "+5V_SW"
       },
       {
-        "netclass": "V5",
+        "netclass": "V1",
         "pattern": "+3V3"
       },
       {
-        "netclass": "V5",
+        "netclass": "V1",
         "pattern": "VBUS"
+      },
+      {
+        "netclass": "V1",
+        "pattern": "Net-(D4-A)"
+      },
+      {
+        "netclass": "V1",
+        "pattern": "Net-(U2-SW)"
+      },
+      {
+        "netclass": "V1",
+        "pattern": "Net-(U3-SW)"
+      },
+      {
+        "netclass": "V1",
+        "pattern": "Net-(U4-SW)"
       },
       {
         "netclass": "Mid",
@@ -533,6 +533,14 @@
       {
         "netclass": "Mid",
         "pattern": "Net-(D14-A)"
+      },
+      {
+        "netclass": "Mid",
+        "pattern": "Net-(Q5-S)"
+      },
+      {
+        "netclass": "Mid",
+        "pattern": "Net-(U15-Vcc)"
       }
     ]
   },

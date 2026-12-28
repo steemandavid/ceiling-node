@@ -63,3 +63,11 @@ Status: 27/12/2026. Eén ontwerp voor alle kamers (ca 20 nodes). Uitgewerkt in h
 - Polariteit van de 13,8 V-voeding maakt niet uit; herstelbare zekeringen.
 - GPIO39-42 met 5 V, 3,3 V en GND op J10 voor latere uitbreiding.
 - Print in het wit.
+
+## Aanvulling v4.4 (28/12/2026)
+
+- Microfoon is PDM: in ESPHome `pdm: true`, klok GPIO11, data GPIO12. GPIO10 is vrij.
+- Temperatuurcorrectie van de SHT40 instellen in ESPHome na meting op het prototype.
+- Geen schroefgaten: een nog te ontwerpen 3D-geprinte houder draagt sirene en UPS-module en klikt in de openingen van de print.
+- JLCPCB bestukt enkel de voorkant; klemmen, C1 en C4 worden zelf gesoldeerd.
+- Idee voor de houder: een geluidsgeleider (waveguide) die het geluid van de sirene naar de twee openingen in de print leidt.

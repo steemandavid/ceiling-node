@@ -1,0 +1,507 @@
+# Ceiling node v4.4: volledige configuratie, als startpunt.
+# Compileert, maar is nog niet op echte hardware getest.
+# CO2-sensor: voeg co2.yaml toe onder packages. Bluetooth-proxy: bluetooth-proxy.yaml.
+substitutions:
+  name: ceiling-node
+  friendly_name: Ceiling node
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  min_version: 2026.12.0
+  includes:
+    - <esp_wifi.h>            # voor de spaarstand van wifi
+  on_boot:
+    priority: -100
+    then:
+      - switch.turn_on: voeding_5v_sw
+      - delay: 3s
+      - script.execute: status_bijwerken
+
+esp32:
+  variant: esp32s3
+  flash_size: 16MB
+  cpu_frequency: 240MHz
+  framework:
+    type: esp-idf
+
+psram:
+  mode: octal
+  speed: 80MHz
+
+logger:
+  hardware_uart: USB_SERIAL_JTAG
+
+api:
+  reboot_timeout: 0s            # anders herstart de node na 15 min zonder HA, ook tijdens een alarm
+  encryption:
+    key: !secret api_key
+  on_client_connected:
+    - script.execute: status_bijwerken
+  on_client_disconnected:
+    - script.execute: status_bijwerken
+  actions:
+    - action: speel_deuntje
+      variables:
+        deuntje: string
+      then:
+        - rtttl.play: !lambda "return deuntje;"
+    - action: inbraakalarm
+      variables:
+        actief: bool
+      then:
+        - globals.set: {id: inbraak, value: !lambda "return actief;"}
+        - script.execute: status_bijwerken
+    - action: brandalarm_andere_node
+      variables:
+        actief: bool
+      then:
+        - globals.set: {id: brand_extern, value: !lambda "return actief;"}
+        - script.execute: status_bijwerken
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  power_save_mode: none
+  reboot_timeout: 0s
+  ap: {}
+
+captive_portal:
+
+time:
+  - platform: homeassistant
+
+globals:
+  - {id: inbraak, type: bool, initial_value: "false"}
+  - {id: brand_extern, type: bool, initial_value: "false"}
+  - {id: op_accu, type: bool, initial_value: "false"}
+  - {id: uitval_bevestigd, type: bool, initial_value: "false"}
+  - {id: uitval_minuten, type: int, initial_value: "0"}
+  - {id: stil, type: bool, initial_value: "false"}
+  - {id: brand_actief, type: bool, initial_value: "false"}
+
+i2c:
+  sda: GPIO8
+  scl: GPIO9
+  frequency: 100kHz
+
+# ---------------------------------------------------------------- sensoren
+sensor:
+  - platform: sht4x
+    address: 0x44
+    temperature:
+      name: Temperatuur
+      filters:
+        - offset: 0.0   # na meting op het prototype instellen
+    humidity:
+      name: Luchtvochtigheid
+    update_interval: 60s
+  - platform: spa06_i2c
+    address: 0x77
+    pressure:
+      name: Luchtdruk
+    update_interval: 60s
+  - platform: ltr_als_ps
+    address: 0x29
+    type: ALS
+    update_interval: 5s
+    ambient_light:
+      name: Lichtsterkte
+      id: lux
+  - platform: adc
+    pin: GPIO1
+    id: spanning_net
+    name: Voedingsspanning
+    attenuation: 12db
+    update_interval: 500ms
+    filters:
+      - multiply: 5.545      # 100k / 22k
+      - throttle_average: 1s
+    on_value:
+      - if:
+          condition:
+            lambda: "return !id(op_accu) && x < 9.0f;"
+          then:
+            - script.execute: net_weg
+      - if:
+          condition:
+            lambda: "return id(op_accu) && x > 10.5f;"
+          then:
+            - script.execute: net_terug
+  - platform: adc
+    pin: GPIO2
+    name: Accuspanning
+    id: spanning_accu
+    attenuation: 12db
+    update_interval: 60s
+    filters:
+      - multiply: 2.0        # 100k / 100k
+  - platform: wifi_signal
+    name: Wifi-signaal
+  - platform: internal_temperature
+    name: ESP32-temperatuur
+  - platform: debug
+    free:
+      name: Vrij intern geheugen
+    psram:
+      name: Vrij PSRAM
+
+debug:
+  update_interval: 30s
+
+binary_sensor:
+  - platform: gpio
+    pin: GPIO7
+    name: Beweging
+    id: beweging
+    device_class: motion
+    on_press:
+      - if:
+          condition:
+            lambda: "return id(op_accu) && id(lux).state < 10.0f;"
+          then:
+            - light.turn_on: noodlicht
+            - script.execute: noodlicht_uit
+      - script.execute: status_bijwerken
+    on_release:
+      - script.execute: status_bijwerken
+  - platform: gpio
+    pin:
+      number: GPIO15
+    name: Rookmelder          # NC-contact: open = alarm of draadbreuk
+    id: rook
+    device_class: smoke
+    filters:
+      - delayed_on: 200ms
+    on_state:
+      - script.execute: status_bijwerken
+  - platform: gpio
+    pin: {number: GPIO0, inverted: true, ignore_strapping_warning: true}
+    name: Knop BOOT
+    entity_category: diagnostic
+
+# ---------------------------------------------------------------- uitgangen
+output:
+  # Kanalen 0, 2 en 4 hebben elk een eigen timer. Zo verandert de toonhoogte
+  # van de zoemer de frequentie van de leds niet.
+  - {platform: ledc, id: pwm_noodlicht, pin: GPIO5, channel: 0, frequency: 1000Hz}
+  - {platform: ledc, id: pwm_zoemer, pin: GPIO6, channel: 2, frequency: 2700Hz}
+  - {platform: ledc, id: pwm_status, pin: GPIO38, channel: 4, frequency: 1220Hz}
+
+switch:
+  - platform: gpio
+    pin: GPIO4
+    id: sirene
+    internal: true              # bediening via het alarm, zie status_bijwerken
+    restore_mode: ALWAYS_OFF
+  - platform: gpio
+    pin: GPIO16
+    id: voeding_5v_sw
+    internal: true
+    restore_mode: ALWAYS_OFF
+  - platform: gpio
+    pin: GPIO47
+    id: versterker
+    internal: true
+    restore_mode: ALWAYS_OFF
+  - platform: template
+    name: Nachtlicht
+    id: nachtlicht_aan
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+  - platform: template
+    name: Statusled
+    id: statusled_aan
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+
+button:
+  - platform: template
+    name: Sirene stilzetten
+    on_press:
+      - globals.set: {id: stil, value: "true"}
+      - script.stop: sirene_stop
+      - switch.turn_off: sirene
+  - platform: template
+    name: Stroomuitval bevestigen
+    on_press:
+      - globals.set: {id: uitval_bevestigd, value: "true"}
+
+rtttl:
+  id: zoemer
+  output: pwm_zoemer
+
+light:
+  - platform: esp32_rmt_led_strip
+    id: rgb
+    name: RGB
+    pin: GPIO48
+    num_leds: 4
+    chipset: WS2812
+    channel_colors: GRB
+    restore_mode: ALWAYS_OFF
+    effects:
+      - strobe:
+          name: Brand
+          colors:
+            - {state: true, red: 100%, green: 0%, blue: 0%, duration: 400ms}
+            - {state: false, duration: 400ms}
+      - strobe:
+          name: Inbraak
+          colors:
+            - {state: true, red: 100%, green: 0%, blue: 0%, duration: 300ms}
+            - {state: true, red: 0%, green: 0%, blue: 100%, duration: 300ms}
+      - pulse:
+          name: Luisteren
+  - platform: monochromatic
+    id: noodlicht
+    name: Noodlicht
+    output: pwm_noodlicht
+    restore_mode: ALWAYS_OFF
+  - platform: monochromatic
+    id: statusled
+    output: pwm_status
+    internal: true
+    gamma_correct: 2.8
+    restore_mode: ALWAYS_OFF
+
+# ---------------------------------------------------------------- infrarood
+remote_transmitter:
+  id: ir_uit
+  pin: GPIO17
+  carrier_duty_percent: 33%
+  non_blocking: true
+
+remote_receiver:
+  pin: {number: GPIO18, inverted: true}
+  dump: [samsung, nec, rc5, pronto]
+
+# ---------------------------------------------------------------- geluid
+i2s_audio:
+  - id: i2s_mic                 # PDM-microfoon: ESPHome kiest hiervoor poort 0
+    i2s_lrclk_pin: GPIO11
+  - id: i2s_luidspreker
+    i2s_lrclk_pin: GPIO14
+    i2s_bclk_pin: GPIO13
+
+microphone:
+  - platform: i2s_audio
+    id: mic
+    i2s_audio_id: i2s_mic
+    adc_type: external
+    pdm: true
+    i2s_din_pin: GPIO12
+    channel: left
+    sample_rate: 16000
+    bits_per_sample: 16bit
+
+speaker:
+  - platform: i2s_audio
+    id: spk_hw
+    i2s_audio_id: i2s_luidspreker
+    dac_type: external
+    i2s_dout_pin: GPIO21
+    channel: mono
+    sample_rate: 48000
+    bits_per_sample: 16bit
+    buffer_duration: 100ms
+  - platform: mixer
+    id: spk_mixer
+    output_speaker: spk_hw
+    num_channels: 1
+    source_speakers:
+      - {id: spk_melding, timeout: never}
+      - {id: spk_media, timeout: never}
+  - {platform: resampler, id: spk_melding_rs, output_speaker: spk_melding}
+  - {platform: resampler, id: spk_media_rs, output_speaker: spk_media}
+
+media_player:
+  - platform: speaker
+    id: speler
+    name: Luidspreker
+    announcement_pipeline: {speaker: spk_melding_rs, format: FLAC, num_channels: 1, sample_rate: 48000}
+    media_pipeline: {speaker: spk_media_rs, format: FLAC, num_channels: 1, sample_rate: 48000}
+    on_announcement:
+      - switch.turn_on: versterker
+      - mixer_speaker.apply_ducking: {id: spk_media, decibel_reduction: 20, duration: 0.2s}
+    on_play:
+      - switch.turn_on: versterker
+    on_idle:
+      - mixer_speaker.apply_ducking: {id: spk_media, decibel_reduction: 0, duration: 1s}
+      - switch.turn_off: versterker
+
+micro_wake_word:
+  id: wekwoord
+  microphone: mic
+  vad:
+  models:
+    - model: okay_nabu
+  on_wake_word_detected:
+    - voice_assistant.start:
+        wake_word: !lambda return wake_word;
+
+voice_assistant:
+  id: assistent
+  microphone: mic
+  micro_wake_word: wekwoord
+  media_player: speler
+  noise_suppression_level: 2
+  auto_gain: 31dBFS
+  volume_multiplier: 2.0
+  on_listening:
+    - if:
+        condition:
+          lambda: "return !id(op_accu) && !id(rook).state && !id(brand_extern) && !id(inbraak);"
+        then:
+          - light.turn_on: {id: rgb, effect: Luisteren, red: 0%, green: 60%, blue: 100%, brightness: 50%}
+  on_end:
+    - script.execute: status_bijwerken
+  on_client_connected:
+    - micro_wake_word.start:
+  on_client_disconnected:
+    - micro_wake_word.stop:
+
+# ---------------------------------------------------------------- gedrag
+script:
+  # Voorrang: brand, inbraak, stroomuitval, nachtlicht
+  - id: status_bijwerken
+    mode: restart
+    then:
+      - if:
+          condition:
+            lambda: "return id(rook).state || id(brand_extern);"
+          then:
+            - globals.set: {id: brand_actief, value: "true"}
+            - if:
+                condition:
+                  lambda: "return !id(stil) && !id(sirene_stop).is_running();"
+                then:
+                  - switch.turn_on: sirene
+                  - script.execute: sirene_stop
+            - light.turn_on: noodlicht
+            - switch.turn_on: voeding_5v_sw
+            - delay: 20ms
+            - light.turn_on: {id: rgb, effect: Brand, brightness: 100%}
+          else:
+            - if:                # brand net voorbij
+                condition:
+                  lambda: "return id(brand_actief);"
+                then:
+                  - globals.set: {id: brand_actief, value: "false"}
+                  - if:
+                      condition:
+                        lambda: "return !id(op_accu);"
+                      then:
+                        - light.turn_off: noodlicht
+                      else:
+                        - script.execute: noodlicht_uit
+            - if:
+                condition:
+                  lambda: "return id(inbraak);"
+                then:
+                  - if:
+                      condition:
+                        lambda: "return !id(stil);"
+                      then:
+                        - switch.turn_on: sirene
+                  - light.turn_off: noodlicht
+                  - switch.turn_on: voeding_5v_sw
+                  - delay: 20ms
+                  - light.turn_on: {id: rgb, effect: Inbraak, brightness: 100%}
+                else:
+                  - if:
+                      condition:
+                        lambda: "return !id(sirene_stop).is_running();"
+                      then:
+                        - switch.turn_off: sirene
+                        - globals.set: {id: stil, value: "false"}
+                  - if:
+                      condition:
+                        lambda: "return !id(op_accu) && id(nachtlicht_aan).state && id(beweging).state && id(lux).state < 5.0f;"
+                      then:
+                        - light.turn_on: {id: rgb, effect: none, red: 0%, green: 0%, blue: 100%, brightness: 15%}
+                      else:
+                        - light.turn_off: rgb
+      - if:
+          condition:
+            and:
+              - api.connected
+              - switch.is_on: statusled_aan
+          then:
+            - light.turn_on:
+                id: statusled
+                brightness: !lambda |-
+                  float l = id(lux).state;
+                  return std::isnan(l) ? 0.08f : std::min(1.0f, 0.08f + 0.92f * l / 100.0f);
+          else:
+            - light.turn_off: statusled
+
+  - id: sirene_stop            # minstens 15 minuten, langer zolang er rook is
+    mode: restart
+    then:
+      - delay: 15min
+      - while:
+          condition:
+            lambda: "return id(rook).state || id(brand_extern);"
+          then:
+            - delay: 5s
+      - switch.turn_off: sirene
+
+  - id: noodlicht_uit
+    mode: restart
+    then:
+      - delay: 2min
+      - while:
+          condition: {binary_sensor.is_on: beweging}
+          then:
+            - delay: 2min
+      - light.turn_off: noodlicht
+
+  - id: net_weg
+    then:
+      - globals.set: {id: op_accu, value: "true"}
+      - globals.set: {id: uitval_bevestigd, value: "false"}
+      - globals.set: {id: uitval_minuten, value: "0"}
+      - micro_wake_word.stop:
+      - lambda: "esp_wifi_set_ps(WIFI_PS_MAX_MODEM);"
+      - while:
+          condition:
+            lambda: "return id(op_accu) && !id(uitval_bevestigd) && id(uitval_minuten) < 10;"
+          then:
+            - rtttl.play: "uitval:d=4,o=6,b=140:c,g,c,g"
+            - lambda: "id(uitval_minuten) += 1;"
+            - if:
+                condition:
+                  lambda: "return id(uitval_minuten) == 1;"
+                then:
+                  - delay: 10s
+                  - if:
+                      condition:
+                        lambda: "return id(op_accu) && !id(rook).state && !id(brand_extern) && !id(inbraak);"
+                      then:
+                        - switch.turn_off: voeding_5v_sw
+            - delay: 1min
+
+  - id: net_terug
+    then:
+      - globals.set: {id: op_accu, value: "false"}
+      - script.stop: net_weg
+      - switch.turn_on: voeding_5v_sw
+      - lambda: "esp_wifi_set_ps(WIFI_PS_NONE);"
+      - light.turn_off: noodlicht
+      - rtttl.play: "terug:d=16,o=6,b=140:c"
+      - micro_wake_word.start:
+      - script.execute: status_bijwerken
+
+interval:
+  - interval: 10s
+    then:
+      - if:
+          condition:
+            lambda: "return !id(assistent).is_running();"
+          then:
+            - script.execute: status_bijwerken

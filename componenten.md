@@ -10,7 +10,7 @@ Voorraad en stuksprijs (USD, kleinste afname) uit de JLCPCB-catalogus op 27/12/2
 | Licht | LTR-303ALS-01 | C364577 | 7862 | 0,53 | |
 | CO2 (enkel werkkamer, 4 slaapkamers, woonkamer = 6 stuks) | SCD40-D-R2 | C3659421 | 1895 | 15,87 | ook C3037696 (R1): 758 stuks, 15,63 |
 | CO2, niet gekozen alternatief | STCC4-D-R3 | C49191471 | 1839 | 11,30 | minder nauwkeurig, gevoelig voor lokale warmte |
-| Microfoon | ICS-43434 | C5656610 | 2999 | 4,24 | |
+| Microfoon | ICS-43434 | C5656610 | 2999 | 4,24 | vervallen in v4.4, zie onderaan |
 | Versterker | MAX98357AETE+T | C910544 | 25117 | 1,25 | 1,4 W aan 8 ohm |
 | Zoemer | MLT-8530 | C94599 | 32887 | 0,20 | passief, via 2,2 ohm op 5 V; vervangt CEM-1203 (nog 45 stuks) |
 | RGB | 4x WS2812B-B-V6 | C52941391 | 75746 | 0,09 | |
@@ -62,3 +62,32 @@ Print: wit soldeermasker, zwarte opdruk. J10 (uitbreiding) blijft onbestukt.
 |---|---|---|---|---|
 | Klapferriet op de voedingskabel (los onderdeel, niet door JLCPCB te plaatsen) | TDK ZCAT3035-1330-BK, opening 13 mm | C383425 | 323 | 2,33 |
 | Lage 100 uF voor C24 en C47 | TAJC107K010RNJ (tantaal 10 V) | C8649 | 137746 | 0,40 |
+
+## Gewijzigd in v4.4 (28/12/2026)
+
+| Functie | Onderdeel | LCSC | Voorraad | Prijs $ |
+|---|---|---|---|---|
+| Microfoon, geluidsopening bovenaan, PDM (vervangt ICS-43434) | MP34DT05TR-A | C2688664 | 503 | 2,03 |
+
+- Extra buffers: C78-C81 10 uF bij de RGB-leds, C82 bij de IR-leds, C83 bij de sirene, C84 bij het noodlicht, C85 bij de zoemer, C86 bij de sensoren, C87 1 uF bij de microfoon.
+- C1 en C4 (100 uF) staan achteraan, met verlengde soldeervlakken (5 x 2,2 mm) om met de hand te solderen.
+- Q6 (BC847) blijft: hij meet en begrenst de stroom van het noodlicht. Alle schakelaars zijn al MOSFETs.
+- Kleinste voorraden: AP63203 903, MP34DT05 503, klapferriet 323.
+- Volledige lijst met prijzen: ceiling-node-v4/productie/bom-ceiling-node-v4.xlsx.
+
+## Alternatief voor de IR-leds (voorstel, nog niet verwerkt)
+
+| | VSMY5940X01 (nu) | XL-2835IR-T202 |
+|---|---|---|
+| LCSC, voorraad | C6326600, 3001 | C5221243, 9933 |
+| Prijs per stuk | ca. $0,76 | ca. $0,09 |
+| Golflengte, hoek | 940 nm, ±60° | 940 nm, ±60° |
+| Stralingssterkte bij 100 mA (typisch) | 13 mW/sr | 30 mW/sr |
+| Stroom continu / gepulst | 100 / 200 mA | 100 / 200 mA |
+| Behuizing | 2 x 1,25 mm | 3,5 x 2,8 mm: past niet op de huidige footprint |
+
+Bij de wissel ook R36 en R37 herberekenen: de doorlaatspanning is lager (max. 1,5 V).
+
+## Processormodule
+
+ESP32-S3-WROOM-1-N16R8 blijft. De grootste uitvoering, WROOM-2-N32R16V (C42417293, $11,23, 373 stuks), zet GPIO47 en GPIO48 op 1,8 V. Daar hangen nu de versterker en de RGB-leds aan. De firmware gebruikt 19 % van de beschikbare programmaruimte.

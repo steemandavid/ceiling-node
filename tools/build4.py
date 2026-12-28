@@ -48,7 +48,13 @@ def derive(l,src,new,ren={},fp=None,desc=None,ds=None):
 own=[derive('Reference_Voltage','TL431DBZ','TLV431xSN1',{'1':('2','K'),'2':('1','REF'),'3':('3','A')},desc='1.24V shunt reference, 16V, SOT-23 (onsemi: 1=REF 2=K 3=A)',ds='https://www.onsemi.com/download/data-sheet/pdf/tlv431a-d.pdf'),
  derive('Power_Management','TPS22917DBV','TPS22918DBV',desc='5.5V 2A load switch, active high',ds='https://www.ti.com/lit/ds/symlink/tps22918.pdf'),
  derive('Sensor_Pressure','BMP280','SPA06-003',{'3':('3','SDA'),'4':('4','SCL')},desc='Pressure sensor, I2C 0x77 (SDO high)',ds='https://www.lcsc.com/product-detail/C30589048.html'),
+ derive('Sensor_Audio','ICS-43434','MP34DT05-A',{'5':('1','VDD'),'2':('2','LR'),'3':('5','GND'),'4':('3','CLK'),'6':('4','DOUT')},fp=N+':MP34DT05-A',desc='PDM MEMS microphone, top port, 3x4x1mm',ds='https://www.st.com/resource/en/datasheet/mp34dt05-a.pdf'),
  derive('Device','Buzzer','MLT-8530',fp=N+':MLT-8530',desc='Passive magnetic buzzer 3.6V 16ohm 2.7kHz',ds='https://www.lcsc.com/product-detail/C94599.html')]
+for _s in own:
+    if _s[1]=='MP34DT05-A':
+        for u in allk(_s,'symbol'):
+            for p in list(allk(u,'pin')):
+                if get(p,'name')[1]=='WS': u.remove(p)
 def addlib(l,n):
     fid=f'{l}:{n}' if l!=PL else f'{N}:{n}'
     for s in allk(libs,'symbol'):
@@ -111,7 +117,7 @@ C6='Capacitor_SMD:C_0603_1608Metric';C8='Capacitor_SMD:C_0805_2012Metric';C12='C
 CAT={'100':('R',R6,'C22775'),'330':('R',R6,'C23138'),'1k':('R',R6,'C21190'),'4k7':('R',R6,'C23162'),'2k2':('R',R6,'C4190'),'5k1':('R',R6,'C23186'),'10k':('R',R6,'C25804'),
 '22k':('R',R6,'C31850'),'47k':('R',R6,'C25819'),'68k':('R',R6,'C23231'),'100k':('R',R6,'C25803'),'6R8':('R',R8,'C17774'),'2R2':('R',R12,'C25369'),'82/1206':('R',R12,'C17980'),
 '1n':('C',C6,'C1588'),'10n':('C',C6,'C57112'),'100n':('C',C6,'C14663'),'1u':('C',C6,'C15849'),'4u7':('C',C6,'C19666'),'10u/25V':('C',C8,'C15850'),'22u/25V':('C',C8,'C45783'),
-'100u/35V':('C_Polarized','Capacitor_SMD:CP_Elec_6.3x7.7','C970686'),
+'100u/35V':('C_Polarized',N+':CP_Elec_6.3x7.7_HandSolder','C970686'),
 '10uH':('L','Inductor_SMD:L_Sunlord_SWPA6045S','C79272'),'100u/10V':('C_Polarized','Capacitor_Tantalum_SMD:CP_EIA-6032-28_Kemet-C','C8649'),
 '4u7H':('L','Inductor_SMD:L_Sunlord_SWPA6045S','C78804'),'3u9H':('L','Inductor_SMD:L_Sunlord_SWPA4030S','C96899'),
 'PTC':('Polyfuse','Fuse:Fuse_1812_4532Metric','C20999'),'600R':('FerriteBead_Small','Inductor_SMD:L_0805_2012Metric','C1017'),'220R 2A':('FerriteBead_Small','Inductor_SMD:L_0805_2012Metric','C85840'),
@@ -262,7 +268,7 @@ T('Op USB alleen: ESP32 en sensoren werken, de sirene niet.\nVoor uploads vanaf 
 BOX(63,35,126,104,'8. ESP32-S3-WROOM-1-N16R8'); x,y=95,64
 S('RF_Module','ESP32-S3-WROOM-1','U7','ESP32-S3-WROOM-1-N16R8',x,y,lcsc='C2913202',mpn='ESP32-S3-WROOM-1-N16R8',rp=(x+1,y-11.6),vp=(x+1,y+12)); P('GND',x,y+11)
 W((95,53),(95,47),(112,47)); CG('22u/25V',100,47); CG('100n',106,47); P('+3V3',112,47)
-lft=[('ESP_EN',55),('BOOT',57),('ADC_12V',58),('ADC_BAT',59),(0,60),('SIREN',61),('LED_WIT',62),('BUZZER',63),('PIR',64),('I2C_SDA',65),('I2C_SCL',66),('MIC_WS',67),('MIC_SCK',68),('MIC_SD',69),('AMP_BCLK',70),('AMP_LRCLK',71),('ROOK',72),('5V_SW_EN',73)]
+lft=[('ESP_EN',55),('BOOT',57),('ADC_12V',58),('ADC_BAT',59),(0,60),('SIREN',61),('LED_WIT',62),('BUZZER',63),('PIR',64),('I2C_SDA',65),('I2C_SCL',66),(0,67),('MIC_CLK',68),('MIC_SD',69),('AMP_BCLK',70),('AMP_LRCLK',71),('ROOK',72),('5V_SW_EN',73)]
 rgt=[('TXD0',55),('RXD0',56),('IR_TX',57),('IR_RX',58),('USB_DM',59),('USB_DP',60),('AMP_DIN',61),(0,62),(0,63),(0,64),('LED_STATUS',65),('IO39',66),('IO40',67),('IO41',68),('IO42',69),(0,70),(0,71),('AMP_SD',72),('RGB_DATA',73)]
 for lab,yy in lft:
     if lab: W((89,yy),(87,yy)); L(lab,87,yy,'l')
@@ -300,13 +306,12 @@ for i,n in enumerate(TPS):
     S('Connector','TestPoint',f'TP{i+3}',n,X,154,fp='TestPoint:TestPoint_Pad_D1.5mm',rp=(X,152.0 if i%2 else 151.2),vp=(X,153),just='center',hideval=True); L(n,X,154,'d')
 # ================= audio
 BOX(130,43,228,76,'10. Geluid')
-S('Sensor_Audio','ICS-43434','U12','ICS-43434',142,57,lcsc='C5656610',mpn='ICS-43434',rp=(144.5,53.6),vp=(144.5,54.4)); P('+3V3_A',142,54); P('GND',142,60)
-for nn,yy in(('MIC_WS',56),('MIC_SCK',57),('MIC_SD',58)): W((146,yy),(148,yy)); L(nn,148,yy)
-W((138,56),(136,56),(136,60)); P('GND',136,60)
+S(PL,'MP34DT05-A','U12','MP34DT05-A',142,57,lcsc='C2688664',mpn='MP34DT05TR-A',rp=(144.5,53.0),vp=(144.5,53.8)); P('+3V3_A',142,54); P('GND',142,60)
+for nn,yy in(('MIC_CLK',57),('MIC_SD',58)): W((146,yy),(148,yy)); L(nn,148,yy)
+W((138,56),(136,56),(136,60)); P('GND',136,60); CG('100k',147,58)
 P('+5V',131,67); W((131,67),(137,67)); CG('1u',133,67); W((137,68),(136,68),(136,67)); S('Regulator_Linear','AP2112K-3.3','U16','AP2112K-3.3',140,68,lcsc='C51118',mpn='AP2112K-3.3TRG1',rp=(140,65),vp=(140,65.8),just='center'); P('GND',140,71)
 W((143,67),(158,67)); CG('10u/25V',146,67); CG('100n',151,67); P('+3V3_A',158,67)
 T('Aparte stabiele 3,3 V voor SCD40 en microfoon.',133,73)
-CG('100k',147,58)
 x,y=188,59
 S('Audio','MAX98357A','U13','MAX98357AETE+T',x,y,lcsc='C910544',mpn='MAX98357AETE+T',rp=(x+2.5,y+5.6),vp=(x+2.5,y+6.4)); P('+5V_SW',x,y-5)
 W((x-1,y+5),(x+1,y+5)); P('GND',x-1,y+5)
@@ -337,7 +342,7 @@ x,y=149,112; DRV(x,y,'Q3','SIREN'); P('GND',x+1,y+2); W((x+1,y-2),(x+1,y-4),(x+9
 x=184; DRV(x,y,'Q4','BUZZER'); P('GND',x+1,y+2); W((x+1,y-2),(x+1,y-4),(x+9,y-4),(x+9,y-5)); V('SS14',x+4,y-7,side='l'); W((x+4,y-7),(x+9,y-7)); V('2R2',x+9,y-10); P('+5V',x+9,y-10)
 S(PL,'MLT-8530','BZ1','MLT-8530',x+10,y-6,lcsc='C94599',mpn='MLT-8530',rp=(x+10,y-3.4),vp=(x+10,y-2.6),just='left')
 # smoke
-P('+3V3',216,102); V('4k7',216,102); W((216,105),(222,105)); J2('J7','ROOK (NC)',224,105); W((219,105),(219,106)); L('ROOK_IN',219,106,'d'); W((222,106),(221,106),(221,108)); P('GND',221,108)
+P('+3V3',216,102); V('4k7',216,102); W((216,105),(222,105)); J2('J7','ROOK (1=COM 2=NC)',224,106,mir='x',rp=(224,102.4),vp=(224,103.2)); W((219,105),(219,106)); L('ROOK_IN',219,106,'d'); W((222,106),(221,106),(221,108)); P('GND',221,108)
 H('10k',212,105); W((215,105),(216,105)); W((212,105),(208,105)); CG('100n',210,105); L('ROOK',208,105,'l','output')
 # PIR
 W((201,115),(203,115)); P('+5V',201,115); H('100',203,115); W((206,115),(222,115)); W((215,115),(215,114)); L('PIR_5V',215,114,'u'); W((221,116),(221,116)); CG('100u/10V',209,115)
@@ -362,6 +367,11 @@ W((x+1,y-14),(x+8,y-14)); W((x+1,y-2),(x+8,y-2)); P('+12V',x+1,y-14)
 x,y=206,138
 S('Interface_Optical','IRM-H6xxT','U15','IRM-H638T',x,y,lcsc='C91447',mpn='IRM-H638T/TR2',rp=(x-1,y-4.4),vp=(x-1,y-3.6)); W((x+4,y),(x+6,y)); L('IR_RX',x+6,y,'r','output'); P('GND',x+4,y+2)
 P('+3V3',222,y-5); V('100',222,y-5); W((x+4,y-2),(222,y-2)); CG('4u7',222,y-2); FLAG(217,y-2)
+# ================= 16 extra buffers
+BOX(231,6,266,40,'16. Extra buffers'); EX[0]=True
+for yy,xs,nn,v in((12,(234,242,250,258),'+5V_SW','10u/25V'),(19,(234,242,250),'+12V','10u/25V'),(26,(234,),'+5V','10u/25V'),(26,(242,),'+3V3','10u/25V'),(26,(250,),'+3V3_A','1u')):
+    for xx in xs: P(nn,xx,yy); CG(v,xx,yy)
+T('C78-C81 bij de RGB-leds, C82 bij de IR-leds,\nC83 bij de sirene, C84 bij het noodlicht,\nC85 bij de zoemer, C86 bij de sensoren,\nC87 bij de microfoon.',232,32.5); EX[0]=False
 # ----- junctions
 def on(p,w):
     (ax,ay),(bx,by)=w
@@ -372,8 +382,8 @@ for p in sorted(cand):
     c=sum(p in w for w in wires)+pinpts.count(p)+2*sum(on(p,w) for w in wires)
     if c>=3: body.append(['junction',['at',g(p[0]),g(p[1])],['diameter','0'],['color','0','0','0','0'],U()])
 for a,b in wires: body.append(['wire',['pts',['xy',g(a[0]),g(a[1])],['xy',g(b[0]),g(b[1])]],['stroke',['width','0'],['type','default']],U()])
-sch=['kicad_sch',['version','20260306'],['generator',Q('eeschema')],['generator_version',Q('10.0')],['uuid',root],['paper',Q('A2')],
- ['title_block',['title',Q('Ceiling node v4')],['date',Q('2026-12-27')],['rev',Q('4.3')],['comment','1',Q('ESP32-S3, 13,8 V, UPS met 18650, assemblage door JLCPCB')]],libs]+body+[['sheet_instances',['path',Q('/'),['page',Q('1')]]],['embedded_fonts','no']]
+sch=['kicad_sch',['version','20260306'],['generator',Q('eeschema')],['generator_version',Q('10.0')],['uuid',root],['paper',Q('User'),'690','420'],
+ ['title_block',['title',Q('Ceiling node v4')],['date',Q('2026-12-28')],['rev',Q('4.4')],['comment','1',Q('ESP32-S3, 13,8 V, UPS met 18650, assemblage door JLCPCB')]],libs]+body+[['sheet_instances',['path',Q('/'),['page',Q('1')]]],['embedded_fonts','no']]
 open(f'{O}/{N}.kicad_sch','w').write(dump(sch)+'\n')
 for s in own: 
     pass
@@ -397,4 +407,30 @@ for n in (2,3):
     fpw(nm,'Kefa KF350 screw terminal 3.5mm, body 6.9mm deep, 8.8mm high, drawing 2021-03-13; wire entry at +Y','through_hole',it,md)
 it=txt(-1.7,1.7,'VSMY5940X01')+rect(-1,-.625,1,.625,'F.Fab',.1)+rect(-1.35,-.85,1.35,.85,'F.CrtYd',.05)+'\t(fp_line (start -1.45 -0.7) (end -1.45 0.7) (stroke (width 0.15) (type solid)) (layer "F.SilkS"))\n\t(pad "1" smd rect (at -0.7 0) (size 0.8 0.9) (layers "F.Cu" "F.Mask" "F.Paste"))\n\t(pad "2" smd rect (at 0.6 0) (size 1 0.9) (layers "F.Cu" "F.Mask" "F.Paste"))\n'
 fpw('VSMY5940X01','Vishay VSMY5940X01 IR LED 0805, 1=cathode 2=anode, land pattern per doc 84886','smd',it,'\t(model "${KICAD10_3DMODEL_DIR}/LED_SMD.3dshapes/LED_0805_2012Metric.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))\n')
+# microfoon: massaring volgens tekening DM00231908, onderbroken waar de 4 sporen buiten moeten
+pd=lambda n,x,y,w,h,l='"F.Cu" "F.Mask" "F.Paste"':f'\t(pad "{n}" smd rect (at {x} {y}) (size {w} {h}) (layers {l}))\n'
+it=txt(-2.9,2.9,'MP34DT05-A')+rect(-1.5,-2,1.5,2,'F.Fab',.1)+rect(-1.75,-2.25,1.75,2.25,'F.CrtYd',.05)+'\t(fp_circle (center -1.95 -1.9) (end -1.8 -1.9) (stroke (width 0.2) (type solid)) (fill no) (layer "F.SilkS"))\n'
+for n,x,y in(('1',-.425,-.675),('2',-.425,.675),('3',.425,.675),('4',.425,-.675)): it+=pd(n,x,y,.45,.95)
+for s_ in(-1,1): it+=pd('5',0,s_*1.725,2.8,.35)+pd('5',s_*1.225,0,.35,.6)
+for sx_ in(-1,1):
+    for sy_ in(-1,1): it+=pd('5',sx_*1.225,sy_*1.4,.35,.4)
+fpw('MP34DT05-A','ST MP34DT05-A top-port PDM microphone, HCLGA-4LD 3x4x1mm, ground ring opened for the 4 signal tracks','smd',it,'\t(model "${KIPRJMOD}/3d/mic.wrl" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))\n')
+# elco 6,3x7,7 met soldeervlakken van 5 x 2,2 mm voor handsolderen (KiCad-versie: 3,5 x 1,6)
+import re as _re
+e_=open('/usr/share/kicad/footprints/Capacitor_SMD.pretty/CP_Elec_6.3x7.7.kicad_mod').read().replace('CP_Elec_6.3x7.7"','CP_Elec_6.3x7.7_HandSolder"')
+e_=e_.replace('(at -2.7 0)','(at -3.45 0)').replace('(at 2.7 0)','(at 3.45 0)').replace('(size 3.5 1.6)','(size 5 2.2)')
+assert e_.count('(size 5 2.2)')==2 and '(at -3.45 0)' in e_
+i_=0; q_=''
+while True: # courtyard en opdruk vervangen
+    k_=e_.find('\n\t(fp_',i_)
+    if k_<0: q_+=e_[i_:]; break
+    d_=0; m_=k_+2
+    while True:
+        c_=e_[m_]; d_+=(c_=='(')-(c_==')'); m_+=1
+        if d_==0: break
+    bl_=e_[k_:m_]; q_+=e_[i_:k_]; i_=m_
+    if 'F.CrtYd' not in bl_: q_+=bl_
+q_=q_.rstrip()[:-1]+rect(-6.2,-3.6,6.2,3.6,'F.CrtYd',.05)+')\n'
+q_=_re.sub(r'(\((?:start|end) -?3\.41 -?)1\.\d+\)',r'\g<1>1.5)',q_) #SILKFIX
+open(f'{O}/{N}.pretty/CP_Elec_6.3x7.7_HandSolder.kicad_mod','w').write(q_)
 if not os.path.exists(f'{O}/{N}.kicad_pro'): open(f'{O}/{N}.kicad_pro','w').write(json.dumps({"meta":{"filename":N+".kicad_pro","version":3},"schematic":{},"board":{}},indent=2))

@@ -1,0 +1,9 @@
+# Enkel voor de nodes met een SCD40
+sensor:
+  - platform: scd4x
+    address: 0x62
+    co2:
+      name: CO2
+    automatic_self_calibration: true
+    measurement_mode: low_power_periodic
+    update_interval: 60s
