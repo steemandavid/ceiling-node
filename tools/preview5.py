@@ -35,13 +35,13 @@ for s in('top','bottom'):
     rows=al.sum(1); xs=np.where(al.any(0))[0]; w=xs[-1]-xs[0]+1; ys=np.where(al.any(1))[0]; cx=(xs[0]+xs[-1]+1)/2; s_=w/100
     mid=[y for y in range(al.shape[0]) if al[y,xs[0]:xs[0]+3].any()]; cy=(mid[0]+mid[-1]+1)/2; print(s,'px/mm',s_,'midden',cx,cy,'boven',cy-50*s_-ys[0])
     ims[s]=(a,s_,cx,cy)
-im,d=sheet('Ceiling node v4.4: print','Voor- en achterkant op ware grootte')
+im,d=sheet('Ceiling node v4.5: print','Voor- en achterkant op ware grootte')
 for s,X in(('top',CF),('bottom',CB)):
     a,s_,cx,cy=ims[s]; k=K/s_; a=a.copy(); m=Image.new('L',a.size,0); q=ImageDraw.Draw(m); R=50.15*s_; q.ellipse([cx-R,cy-R,cx+R,cy+R],fill=255); q.rectangle([cx-4.7*s_,cy+45*s_,cx+4.7*s_,cy+(50.6 if s=='top' else 50)*s_],fill=255); a.putalpha(Image.fromarray(np.minimum(np.array(m),np.array(a)[:,:,3]))); b=a.resize((round(a.width*k),round(a.height*k)),Image.LANCZOS); im.paste(b,(round(X*K-cx*k),round(CY*K-cy*k)),b)
 save(im,'1-print')
 # 2. schuin
 for s,r in(('top','-55,0,40'),('bottom','-50,0,25')): ren(s,f'{T}/s{s}.png',('--rotate',r,'--perspective'),2400,1800)
-im,d=sheet('Ceiling node v4.4: schuin aanzicht','',False)
+im,d=sheet('Ceiling node v4.5: schuin aanzicht','',False)
 for s,X in(('top',CF),('bottom',CB)):
     a=Image.open(f'{T}/s{s}.png').convert('RGBA'); a=a.crop(a.getchannel('A').point(lambda v:255*(v>30)).getbbox()); k=min(px(138)/a.width,px(105)/a.height); a=a.resize((int(a.width*k),int(a.height*k)),Image.LANCZOS); im.paste(a,(px(X)-a.width//2,px(CY)-a.height//2),a)
 save(im,'2-print-schuin',False)
@@ -59,7 +59,7 @@ def put(im,nm,layers,mir,X,col=(0,0,0),Y=CY,k=1):
     a,g=lay(nm,layers,mir); cx,cy=center(mir); r=px(54); c=a.crop((round(cx)-r,round(cy)-r,round(cx)+r,round(cy)+r)); 
     if k!=1: c=c.resize((int(2*r*k),)*2,Image.LANCZOS)
     m=c.point(lambda v:255-v); im.paste(col,(round(X*K)-c.width//2,round(Y*K)-c.height//2),m)
-im,d=sheet('Ceiling node v4.4: maattekening','Gestippeld: gat in het beton Ø 70. Blauw: PIR-module HC-SR501 (32 x 24). Oranje: sirene Ø 52. Alle maten in mm.')
+im,d=sheet('Ceiling node v4.5: maattekening','Gestippeld: gat in het beton Ø 70. Blauw: PIR-module HC-SR501 (32 x 24). Oranje: sirene Ø 52. Alle maten in mm.')
 def circ(X,r,col,dash=False,w=.25):
     n=120
     for k in range(n):
@@ -78,7 +78,7 @@ dim((CF-11.75,CY-3),(CF+11.75,CY-3),'Ø 23,5'); dim((CF-32.3,CY-7),(CF-16.9,CY-7
 dim((CB-16,CY+4),(CB+16,CY+4),'PIR 32',col=(40,90,220)); dim((CB+13.5,CY-12),(CB+13.5,CY+12),'24',vert=True,col=(40,90,220)); dim((CB-26,CY-6),(CB+26,CY-6),'sirene Ø 52',col=(200,110,20)); dim((CB-35,CY),(CB+35,CY),'gat Ø 70',col=(90,90,90))
 save(im,'3-maattekening')
 # 4. onderdelen met nummers
-im,d=sheet('Ceiling node v4.4: onderdelen met nummers','Achterkant: enkel de klemmen en C1/C4 zijn onderdelen (zelf te solderen); de rondjes onderaan zijn testpunten')
+im,d=sheet('Ceiling node v4.5: onderdelen met nummers','Achterkant: enkel de klemmen en C1/C4 zijn onderdelen (zelf te solderen); de rondjes onderaan zijn testpunten')
 import pcbnew
 GR=(195,195,195); put(im,'pf1','F.Mask',False,CF,GR); put(im,'pf2','Edge.Cuts',False,CF); put(im,'pb1','B.Mask',True,CB,GR); put(im,'pb2','B.Silkscreen,Edge.Cuts',True,CB)
 bd=pcbnew.LoadBoard(PCB)
@@ -94,9 +94,9 @@ for f in bd.GetFootprints():
 save(im,'4-onderdelen')
 # 5/6. koper
 if '--koper' in sys.argv:
-    im,d=sheet('Ceiling node v4.4: koper, buitenlagen','Links laag 1 (voorkant), rechts laag 4 (achterkant)')
+    im,d=sheet('Ceiling node v4.5: koper, buitenlagen','Links laag 1 (voorkant), rechts laag 4 (achterkant)')
     put(im,'c1','F.Cu,Edge.Cuts',False,CF,(170,30,30)); put(im,'c4','B.Cu,Edge.Cuts',True,CB,(30,60,170)); save(im,'5-koper-buitenlagen')
-    im,d=sheet('Ceiling node v4.4: koper, binnenlagen','Links laag 2 (massavlak), rechts laag 3 (voeding), beide gezien vanaf de voorkant')
+    im,d=sheet('Ceiling node v4.5: koper, binnenlagen','Links laag 2 (massavlak), rechts laag 3 (voeding), beide gezien vanaf de voorkant')
     d.rectangle([px(CB-50),px(CY+54),px(CB+50),px(CY+59)],fill='white'); d.rectangle([px(CF-50),px(CY+54),px(CF+50),px(CY+59)],fill='white')
     d.text((px(CF),px(CY+56.5)),'LAAG 2: MASSA',font=F(3.6,True),fill='black',anchor='mm'); d.text((px(CB),px(CY+56.5)),'LAAG 3: VOEDING (vanaf de voorkant gezien)',font=F(3.6,True),fill='black',anchor='mm')
     put(im,'c2','In1.Cu,Edge.Cuts',False,CF,(30,110,50)); put(im,'c3','In2.Cu,Edge.Cuts',False,CB,(150,90,20)); save(im,'6-koper-binnenlagen')

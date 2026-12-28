@@ -17,7 +17,7 @@ Voorraad en stuksprijs (USD, kleinste afname) uit de JLCPCB-catalogus op 27/12/2
 | Niveau-omzetter | SN74AHCT1G125DBVR | C7484 | 11198 | 0,13 | |
 | Noodlicht | 3x XL-2835UWC-05 in serie | C2843881 | 232590 | 0,02 | koudwit |
 | IR-ontvanger | IRM-H638T/TR2 | C91447 | 103666 | 0,25 | kijkrichting controleren bij de printlay-out |
-| IR-zender (breed, ±60°) | 6x VSMY5940X01 | C6326600 | 3001 | 1,06 | vervangt TSAL6400 |
+| IR-zender (breed, ±60°) | 6x VSMY5940X01 | C6326600 | 3001 | 1,06 | vervallen in v4.5, zie onderaan |
 | 3,3 V voor SCD40 en microfoon | AP2112K-3.3TRG1 | C51118 | 50031 | 0,17 | |
 | Regelaar 5 V (2x) | AP63205WU-7 | C2071056 | 24107 | 0,46 | 2 A, 3,8-32 V in |
 | Regelaar 3,3 V | AP63203WU-7 | C780769 | 1258 | 1,44 | 2 A, 3,8-32 V in |
@@ -75,18 +75,16 @@ Print: wit soldeermasker, zwarte opdruk. J10 (uitbreiding) blijft onbestukt.
 - Kleinste voorraden: AP63203 903, MP34DT05 503, klapferriet 323.
 - Volledige lijst met prijzen: ceiling-node-v4/productie/bom-ceiling-node-v4.xlsx.
 
-## Alternatief voor de IR-leds (voorstel, nog niet verwerkt)
+## Gewijzigd in v4.5 (28/12/2026)
 
-| | VSMY5940X01 (nu) | XL-2835IR-T202 |
-|---|---|---|
-| LCSC, voorraad | C6326600, 3001 | C5221243, 9933 |
-| Prijs per stuk | ca. $0,76 | ca. $0,09 |
-| Golflengte, hoek | 940 nm, ±60° | 940 nm, ±60° |
-| Stralingssterkte bij 100 mA (typisch) | 13 mW/sr | 30 mW/sr |
-| Stroom continu / gepulst | 100 / 200 mA | 100 / 200 mA |
-| Behuizing | 2 x 1,25 mm | 3,5 x 2,8 mm: past niet op de huidige footprint |
+| Functie | Onderdeel | LCSC | Voorraad | Prijs $ |
+|---|---|---|---|---|
+| 6 IR-leds, 940 nm, ±60°, typ. 30 mW/sr bij 100 mA (vervangt VSMY5940X01, $0,76) | XL-2835IR-T202 | C5221243 | 9933 | 0,09 |
+| R36, R37 voor de IR-leds: 100 ohm in plaats van 82 (lagere doorlaatspanning) | 1206W4F1000T5E | C17901 | 1439917 | 0,005 |
 
-Bij de wissel ook R36 en R37 herberekenen: de doorlaatspanning is lager (max. 1,5 V).
+- USB-connector van onderaan naar linksboven, bij de ESP32. Microfoon van linksboven naar rechtsonder de CO2-sensor.
+
+- Eén bestelling van 20 gelijke printen bij JLCPCB, zonder SCD40 (U11). Die wordt op 6 nodes zelf gesoldeerd (hete lucht of kookplaat). Reden: laadkosten van $1,53 per soort onderdeel en opstartkosten gelden per bestelling.
 
 ## Processormodule
 

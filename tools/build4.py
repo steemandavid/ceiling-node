@@ -122,8 +122,8 @@ CAT={'100':('R',R6,'C22775'),'330':('R',R6,'C23138'),'1k':('R',R6,'C21190'),'4k7
 '4u7H':('L','Inductor_SMD:L_Sunlord_SWPA6045S','C78804'),'3u9H':('L','Inductor_SMD:L_Sunlord_SWPA4030S','C96899'),
 'PTC':('Polyfuse','Fuse:Fuse_1812_4532Metric','C20999'),'600R':('FerriteBead_Small','Inductor_SMD:L_0805_2012Metric','C1017'),'220R 2A':('FerriteBead_Small','Inductor_SMD:L_0805_2012Metric','C85840'),
 'SS34':('D_Schottky','Diode_SMD:D_SMA','C8678'),'SS14':('D_Schottky','Diode_SMD:D_SMA','C2480'),'SMBJ15CA':('D_TVS','Diode_SMD:D_SMB','C78809'),'ESD5V':('D_TVS','Diode_SMD:D_SOD-323','C19224'),'GROEN':('LED','LED_SMD:LED_0805_2012Metric','C84260'),
-'XL-2835UWC-05':('LED','LED_SMD:LED_PLCC_2835','C2843881'),'VSMY5940X01':('LED',N+':VSMY5940X01','C6326600')}
-SHOW={'4u7H':'4.7uH 3.3A','3u9H':'3.9uH 2.1A','6R8':'6.8','2R2':'2.2 (1206)','10uH':'10uH 2.45A','PTC':'PTC 1,1A','ESD5V':'ESD 5V','GROEN':'groen 0805','82/1206':'82 (1206)','VSMY5940X01':'VSMY5940X01','600R':'600R@100MHz','220R 2A':'220R@100MHz'}
+'XL-2835UWC-05':('LED','LED_SMD:LED_PLCC_2835','C2843881'),'XL-2835IR-T202':('LED',N+':LED_2835_IR','C5221243'),'100/1206':('R',R12,'C17901')}
+SHOW={'4u7H':'4.7uH 3.3A','3u9H':'3.9uH 2.1A','6R8':'6.8','2R2':'2.2 (1206)','10uH':'10uH 2.45A','PTC':'PTC 1,1A','ESD5V':'ESD 5V','GROEN':'groen 0805','82/1206':'82 (1206)','100/1206':'100 (1206)','600R':'600R@100MHz','220R 2A':'220R@100MHz'}
 rn={}
 ex={'R':38,'C':49,'D':14,'L':3,'FB':2,'F':1}; EX=[False]
 def auto(p):
@@ -360,8 +360,8 @@ T('Noodlicht: vaste stroom ca. 95 mA,\nongeacht 12 of 13,8 V. Dimbaar met PWM.',
 # IR tx
 x=185; DRV(x,y,'Q7','IR_TX'); P('GND',x+1,y+2)
 for c in (1,8):
-    V('82/1206',x+c,y-14)
-    for k in range(3): V('VSMY5940X01',x+c,y-5-3*k,kup=False)
+    V('100/1206',x+c,y-14)
+    for k in range(3): V('XL-2835IR-T202',x+c,y-5-3*k,kup=False)
 W((x+1,y-14),(x+8,y-14)); W((x+1,y-2),(x+8,y-2)); P('+12V',x+1,y-14)
 # IR rx
 x,y=206,138
@@ -383,7 +383,7 @@ for p in sorted(cand):
     if c>=3: body.append(['junction',['at',g(p[0]),g(p[1])],['diameter','0'],['color','0','0','0','0'],U()])
 for a,b in wires: body.append(['wire',['pts',['xy',g(a[0]),g(a[1])],['xy',g(b[0]),g(b[1])]],['stroke',['width','0'],['type','default']],U()])
 sch=['kicad_sch',['version','20260306'],['generator',Q('eeschema')],['generator_version',Q('10.0')],['uuid',root],['paper',Q('User'),'690','420'],
- ['title_block',['title',Q('Ceiling node v4')],['date',Q('2026-12-28')],['rev',Q('4.4')],['comment','1',Q('ESP32-S3, 13,8 V, UPS met 18650, assemblage door JLCPCB')]],libs]+body+[['sheet_instances',['path',Q('/'),['page',Q('1')]]],['embedded_fonts','no']]
+ ['title_block',['title',Q('Ceiling node v4')],['date',Q('2026-12-28')],['rev',Q('4.5')],['comment','1',Q('ESP32-S3, 13,8 V, UPS met 18650, assemblage door JLCPCB')]],libs]+body+[['sheet_instances',['path',Q('/'),['page',Q('1')]]],['embedded_fonts','no']]
 open(f'{O}/{N}.kicad_sch','w').write(dump(sch)+'\n')
 for s in own: 
     pass
@@ -405,8 +405,8 @@ for n in (2,3):
     off=-3.5*(n-1)/2
     md=f'\t(model "${{KICAD10_3DMODEL_DIR}}/TerminalBlock_Phoenix.3dshapes/TerminalBlock_Phoenix_PT-1,5-{n}-3.5-H_1x0{n}_P3.50mm_Horizontal.step" (offset (xyz {off} 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))\n'
     fpw(nm,'Kefa KF350 screw terminal 3.5mm, body 6.9mm deep, 8.8mm high, drawing 2021-03-13; wire entry at +Y','through_hole',it,md)
-it=txt(-1.7,1.7,'VSMY5940X01')+rect(-1,-.625,1,.625,'F.Fab',.1)+rect(-1.35,-.85,1.35,.85,'F.CrtYd',.05)+'\t(fp_line (start -1.45 -0.7) (end -1.45 0.7) (stroke (width 0.15) (type solid)) (layer "F.SilkS"))\n\t(pad "1" smd rect (at -0.7 0) (size 0.8 0.9) (layers "F.Cu" "F.Mask" "F.Paste"))\n\t(pad "2" smd rect (at 0.6 0) (size 1 0.9) (layers "F.Cu" "F.Mask" "F.Paste"))\n'
-fpw('VSMY5940X01','Vishay VSMY5940X01 IR LED 0805, 1=cathode 2=anode, land pattern per doc 84886','smd',it,'\t(model "${KICAD10_3DMODEL_DIR}/LED_SMD.3dshapes/LED_0805_2012Metric.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))\n')
+it=txt(-2.3,2.3,'LED_2835_IR')+rect(-1.75,-1.4,1.75,1.4,'F.Fab',.1)+rect(-2.1,-1.65,2.1,1.65,'F.CrtYd',.05)+'\t(fp_line (start -2.15 -1.3) (end -2.15 1.3) (stroke (width 0.15) (type solid)) (layer "F.SilkS"))\n\t(pad "1" smd rect (at -1.35 0) (size 1.0 2.3) (layers "F.Cu" "F.Mask" "F.Paste"))\n\t(pad "2" smd rect (at 0.8 0) (size 2.1 2.3) (layers "F.Cu" "F.Mask" "F.Paste"))\n'
+fpw('LED_2835_IR','XINGLIGHT XL-2835IR-T202, 1=cathode (small pad) 2=anode (large pad), land pattern per datasheet p.8','smd',it,'')
 # microfoon: massaring volgens tekening DM00231908, onderbroken waar de 4 sporen buiten moeten
 pd=lambda n,x,y,w,h,l='"F.Cu" "F.Mask" "F.Paste"':f'\t(pad "{n}" smd rect (at {x} {y}) (size {w} {h}) (layers {l}))\n'
 it=txt(-2.9,2.9,'MP34DT05-A')+rect(-1.5,-2,1.5,2,'F.Fab',.1)+rect(-1.75,-2.25,1.75,2.25,'F.CrtYd',.05)+'\t(fp_circle (center -1.95 -1.9) (end -1.8 -1.9) (stroke (width 0.2) (type solid)) (fill no) (layer "F.SilkS"))\n'

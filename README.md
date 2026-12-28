@@ -4,7 +4,7 @@ A round 100 mm ESP32-S3 board for the ceiling, running ESPHome with Home Assista
 
 ![Front and back](ceiling-node-v4/preview/1-print.png)
 
-> **Status: v4.4, not built or tested yet.** Checked on paper only (datasheets, ERC, DRC). The firmware compiles but has not run on hardware. This is not a certified smoke or burglar alarm.
+> **Status: v4.5, not built or tested yet.** Checked on paper only (datasheets, ERC, DRC). The firmware compiles but has not run on hardware. This is not a certified smoke or burglar alarm.
 
 ## Functions
 

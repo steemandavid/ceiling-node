@@ -1,4 +1,4 @@
-# Controle datasheets en footprints, ceiling-node v4.4 (28/12/2026)
+# Controle datasheets en footprints, ceiling-node v4.5 (28/12/2026)
 
 Alles is op papier gecontroleerd (datasheet, footprint, ERC, DRC). Er is nog niets gebouwd of gemeten.
 
@@ -9,7 +9,7 @@ Alles is op papier gecontroleerd (datasheet, footprint, ERC, DRC). Er is nog nie
 | Microfoon (U12) | ICS-43434 heeft de opening onderaan en kan dus niet zonder gat op de voorkant | Vervangen door MP34DT05-A (opening bovenaan, PDM); 100k naar GND op de datalijn (R17) |
 | CO2-sensor SCD40 (U11) | Voeding mag max. 30 mV schommelen, piek ca. 205 mA | Eigen 3,3 V-regelaar AP2112K-3.3 (U16), ook voor de microfoon |
 | Versterker MAX98357A (U13) | Aan/uit-pin mag niet boven zijn eigen voeding komen, en die gaat uit in spaarstand | 10k in serie (R18) |
-| IR-zender TSAL6400 | Bundel van maar ±25°, recht naar de vloer | 6x VSMY5940X01, ±60°, verspreid over de rand; ca. 105 mA per reeks |
+| IR-zender TSAL6400 | Bundel van maar ±25°, recht naar de vloer | 6 brede leds (±60°) verspreid over de rand; sinds v4.5 XL-2835IR-T202, ca. 95 mA per reeks |
 | Lichtsensor LTR-303 (U10) | Datasheet vraagt 1 µF | C31 = 1 µF |
 | UPS en PIR | JST-stekkers | Schroefklemmen J3 (2P), J9 (3P), J8 (3P) |
 | Klemmen KF350 | KiCad-footprint was van een ander merk | Eigen footprints volgens de Kefa-tekening |
@@ -36,7 +36,7 @@ Alles is op papier gecontroleerd (datasheet, footprint, ERC, DRC). Er is nog nie
 | MAX98357A | 2,5 tot 5,5 V | 5 V | ok |
 | WS2812B-V6 | max. 5,3 V | 5 V, data via 74AHCT1G125 | ok |
 | XL-2835UWC (wit) | 150 mA | 95 mA | ok |
-| VSMY5940X01 | 100 mA continu, 200 mA piek | ca. 105 mA, enkel gepulst | ok; nooit continu aansturen |
+| XL-2835IR-T202 (D9-D14) | 100 mA continu, 200 mA piek | ca. 95 mA, max. ca. 101 mA, enkel gepulst | ok; nooit continu aansturen. Kathode is het KLEINE soldeervlak, omgekeerd aan de witte 2835-leds: eigen footprint |
 | MLT-8530 | 2,5 tot 4,5 V | ca. 4,4 V blokgolf via 2,2 ohm | ok; zonder weerstand 5 V, buiten de grens |
 | IRM-H638T | 2,7 tot 5,5 V | 3,3 V via RC-filter | ok |
 | USB-C TYPE-C-31-M-12, USBLC6 | 5 V | 5 V | ok |
@@ -48,7 +48,7 @@ Footprints: van elk type zijn padnummers, afmetingen en polariteit naast de data
 
 - Print Ø 100 mm, 1,6 mm dik. Achterkant: enkel schroefklemmen, C1 en C4, binnen het gat van Ø 70 mm; daarnaast testpads.
 - Hoogste onderdelen achteraan 8,8 mm (klemmen), vooraan 6,5 mm (SCD40).
-- USB-C onderaan de voorkant, BOOT links en RESET rechts; stekker gaat zijdelings in.
+- USB-C linksboven op de voorkant, BOOT en RESET onderaan; stekker gaat zijdelings in.
 - Lensgat Ø 23,5 mm voor de HC-SR501, module 32 x 24 mm erachter.
 - Twee openingen voor de sirene, elk 15,4 x 24,6 mm (357 mm2 per kant).
 - Geen schroefgaten meer. De houder kan met haakjes in de uiteinden van de openingen klikken.
@@ -58,21 +58,22 @@ Footprints: van elk type zijn padnummers, afmetingen en polariteit naast de data
 
 ## Spoorbreedte
 
-- Doel: 1,5 mm voor ingang en 12 V, 1,0 mm voor 5 V en 3,3 V; smaller bij de aansluitingen en op enkele krappe doorgangen.
-- Smaller dan 0,6 mm: 12 V 3,4 mm, UPS_OUT 1,9 mm, +5V_UPS 2,2 mm, 5 V 1,4 mm, geschakelde 5 V 2,5 mm (telkens samen over de hele print). 3,3 V: 23 mm, vooral bewust dun naar het sensoreiland.
+- Doel: 1,5 mm voor ingang en 12 V, 1,0 mm voor 5 V en 3,3 V, 0,5 mm voor leds, luidspreker en andere middelgrote stromen.
+- Aandeel op volle breedte: ingang 85 %, 12 V 77 %, 5 V en 3,3 V 83 %, middelgrote stromen 97 %. De rest is smaller bij de aansluitingen en op krappe doorgangen, meestal 0,6 mm of meer.
+- Smaller dan 0,6 mm: 5 V 0,3 mm, geschakelde 5 V 1,0 mm (samen over de hele print). 3,3 V: 23 mm, bewust dun naar het sensoreiland (warmte).
 
 ## Eindcontrole
 
 - ERC: 0 fouten, 1 onschuldige waarschuwing (thermisch vlak van U13).
-- DRC: 0 open verbindingen, 0 kortsluitingen, 0 afstandsfouten. De netten komen overeen met het schema; de 199 pariteitsmeldingen gaan enkel over tekstvelden (Description, Datasheet).
+- DRC: 0 open verbindingen, 0 kortsluitingen, 0 afstandsfouten, 0 losse sporen of via's. De netten komen overeen met het schema; de 199 pariteitsmeldingen gaan enkel over tekstvelden (Description, Datasheet).
 - Laag 2 is een massavlak zonder sporen.
 - Schakelsporen van de drie omvormers: 2,8 tot 4,5 mm, enkel op de bovenlaag.
-- Resterende meldingen: 12 losse sporeindjes, 1 losse via, 3 massa-aansluitingen (J3, J9, R23) met minder koperbruggen op de voorkant, opdruk van U9 op een soldeervlak en USB-opdruk aan de rand.
+- Resterende meldingen: 4 massa-aansluitingen met minder koperbruggen (J9, C68, J10 op twee lagen; allemaal verbonden), opdruk van U9 op een soldeervlak en USB-opdruk aan de rand.
 - Nog niet nagekeken: draairichting van de onderdelen in de plaatsingsviewer van JLCPCB.
 
 ## USB
 
-- D+ 89 mm en D- 85 mm, over 11 en 9 via's, van USB-C onderaan naar de ESP32 bovenaan. De ESP32-S3 werkt op USB full speed (12 Mbit/s). Niet als 90 ohm-paar uitgevoerd; testen op het prototype.
+- USB-C linksboven, vlak bij de ESP32. D+ 38,4 mm en D- 38,2 mm, elk 2 via's, naast elkaar boven het massavlak (v4.4: 89 en 85 mm, 11 en 9 via's). Lengtes inclusief de dubbele contacten en de ESD-beveiliging. USB full speed (12 Mbit/s). Niet als 90 ohm-paar berekend; testen op het prototype.
 - Terugvaloptie: testpads TXD en RXD met de knoppen BOOT en RESET.
 
 ## Storing (zendamateur) en ESD

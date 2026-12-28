@@ -18,14 +18,14 @@ for f in sorted(b.GetFootprints(),key=lambda f:key(f.GetReference())):
     if not lc: mis.append(r)
     val=f.GetValue() if r[0]!='J' or not hand else 'Schroefklem 3,5 mm'; nm_=r if r[0]!='J' or not hand else f'{r} ({f.GetValue()})'
     k=(lc,val,str(f.GetFPID().GetLibItemName()),fl.get('MPN','')); (zelf if hand else jlc).setdefault(k,[]).append(nm_)
-    if not hand: p=f.GetPosition(); pos.append((r,f.GetValue(),k[2],f'{p.x/1e6:.4f}mm',f'{-p.y/1e6:.4f}mm','Top',f'{f.GetOrientationDegrees()%360:.0f}'))
+    if not hand and r!='U11': p=f.GetPosition(); pos.append((r,f.GetValue(),k[2],f'{p.x/1e6:.4f}mm',f'{-p.y/1e6:.4f}mm','Top',f'{f.GetOrientationDegrees()%360:.0f}'))
 print('zonder LCSC',mis,'jlc',sum(map(len,jlc.values())),'regels',len(jlc),'zelf',{k[1]:v for k,v in zelf.items()})
 with open(P+'/plaatsing-jlcpcb.csv','w',newline='') as f: w=csv.writer(f); w.writerow(['Designator','Val','Package','Mid X','Mid Y','Layer','Rotation']); w.writerows(pos)
-for nm,co in(('met',True),('zonder',False)):
-    with open(f'{P}/bom-jlcpcb-{nm}-CO2.csv','w',newline='') as f:
-        w=csv.writer(f); w.writerow(['Comment','Designator','Footprint','JLCPCB Part #'])
-        for k,v in jlc.items():
-            if co or v!=['U11']: w.writerow([k[1],','.join(v),k[2],k[0]])
+CO2=[(k,v) for k,v in jlc.items() if v==['U11']]; assert CO2
+with open(f'{P}/bom-jlcpcb.csv','w',newline='') as f:
+    w=csv.writer(f); w.writerow(['Comment','Designator','Footprint','JLCPCB Part #'])
+    for k,v in jlc.items():
+        if v!=['U11']: w.writerow([k[1],','.join(v),k[2],k[0]])
 # voorraad en prijs
 c=T+'/prijs.json'; info=json.load(open(c)) if os.path.exists(c) else {}
 def q(k):
@@ -78,23 +78,23 @@ def sheet(t,rows,n,note,extra=None):
         for c_ in row[2:]: c_.alignment=Alignment(vertical='top')
     w.freeze_panes='B5'; w.auto_filter.ref=f'A4:M{r-1}'; w.page_setup.orientation='landscape'; w.page_setup.fitToWidth=1; w.page_setup.fitToHeight=0; w.sheet_properties.pageSetUpPr.fitToPage=True
 dt='Voorraad en prijs uit de JLCPCB-catalogus op 28/12/2026; prijs volgens de aantallen in dit blad, zonder bestukkingskosten. Gesorteerd op kostprijs, hoogste eerst.'
-sheet('JLCPCB met CO2',list(jlc.items()),6,'Door JLCPCB te bestukken, voorkant, uitvoering met CO2-sensor. '+dt)
-sheet('JLCPCB zonder CO2',[(k,v) for k,v in jlc.items() if v!=['U11']],14,'Door JLCPCB te bestukken, voorkant, uitvoering zonder CO2-sensor. '+dt)
+sheet('JLCPCB',[(k,v) for k,v in jlc.items() if v!=['U11']],20,'Door JLCPCB te bestukken, voorkant, alle 20 printen in een bestelling. '+dt)
+sheet('CO2-sensor',CO2,6,'Zelf te solderen op de voorkant, enkel op de 6 printen met CO2-meting. Apart te bestellen, bv. bij LCSC. '+dt)
 TOT={}
 sheet('Zelf te solderen',list(zelf.items())+FC,20,'Zelf te solderen op de achterkant, en het losse klapferriet. Apart te bestellen, bv. bij LCSC. '+dt)
 # budget
 ext=lambda c: sum((info.get(k[0]) or {}).get('lib')=='extended' for k,v in jlc.items() if c or v!=['U11'])
-E1,E2=ext(True),ext(False); pads=sum(1 for f in b.GetFootprints() if not f.IsFlipped() and not f.IsDNP() for p in f.Pads() if p.GetNumber())
+E1,E2=ext(True),ext(False); pads=sum(1 for f in b.GetFootprints() if not f.IsFlipped() and not f.IsDNP() and f.GetReference()!='U11' for p in f.Pads() if p.GetNumber())
 last=lambda t:f"='{t}'!M{wb[t].max_row}"
-w=wb.create_sheet('Budget'); w.append(['Ruw budget voor 20 nodes. Geel = schatting zonder offerte, zelf aan te passen. Zonder verzending van de losse onderdelen, reserve-prints en gereedschap.']); w['A1'].font=Font(italic=True)
+w=wb.create_sheet('Budget'); w.append(['Ruw budget voor 20 nodes. Geel = schatting zonder offerte, zelf aan te passen. Zonder kabel (ligt er al), verzending van de losse onderdelen, reserve-prints en gereedschap.']); w['A1'].font=Font(italic=True)
 w.append(['Euro per dollar',.93]); w.append(['Btw',.21]); w.append([]); w.append(['Post','Aantal','Stukprijs USD','Stukprijs EUR','Totaal EUR','Toelichting']); 
 for c_ in w[5]: c_.font=HF; c_.fill=HP
 Y=PatternFill('solid',fgColor='FFF2CC')
-R_=[('Onderdelen, 6 prints met CO2',1,last('JLCPCB met CO2'),None,'Som van het BOM-blad',0),('Onderdelen, 14 prints zonder CO2',1,last('JLCPCB zonder CO2'),None,'Som van het BOM-blad',0),('Klemmen, C1/C4 en klapferriet',1,last('Zelf te solderen'),None,'Som van het BOM-blad',0),
-('Opstart en stencil bestukking (Standard, 1 kant)',2,33.77,None,'25,56 + 8,21 USD per bestelling; twee bestellingen (met en zonder CO2)',0),('Toeslag per extended-onderdeel',E1+E2,3.07,None,'JLCPCB-tarief; kan per bestelsoort verschillen',0),('Soldeerpunten',pads*20,.0016,None,'JLCPCB-tarief',0),
+R_=[('Onderdelen, 20 prints',1,last('JLCPCB'),None,'Som van het BOM-blad',0),('CO2-sensor SCD40, 6 stuks',1,last('CO2-sensor'),None,'Som van het BOM-blad, zelf te solderen',0),('Klemmen, C1/C4 en klapferriet',1,last('Zelf te solderen'),None,'Som van het BOM-blad',0),
+('Opstart en stencil bestukking (Standard, 1 kant)',1,33.77,None,'25,56 + 8,21 USD per bestelling; een bestelling',0),('Laadkosten per soort onderdeel (Standard)',sum(v!=['U11'] for v in jlc.values()),1.53,None,'JLCPCB-tarief: geldt bij Standard voor basic en extended, per bestelling',0),('Soldeerpunten',pads*20,.0016,None,'JLCPCB-tarief',0),
 ('Kale prints, 4 lagen, wit',20,4,None,'Schatting: offerte opvragen',1),('Verzending JLCPCB',1,45,None,'Schatting',1),
 ('UPS-module',20,None,6,'Schatting: vul je echte aankoopprijs in',1),('18650-accu',20,None,5,'Schatting, merkaccu',1),('Sirene 12 V',20,None,4,'Schatting',1),('Luidspreker 8 ohm',20,None,4,'Schatting',1),('HC-SR501',20,None,0,'In huis',0),('3D-geprinte houder',20,None,1.5,'Schatting, enkel filament',1),
-('Voeding 13,8 V',1,None,120,'Schatting; vermogen hangt af van de laadstroom van de UPS-modules',1),('CAT5e-kabel (m)',500,None,.4,'Schatting: 20 x 25 m gemiddeld',1)]
+('Voeding 13,8 V',1,None,120,'Schatting; vermogen hangt af van de laadstroom van de UPS-modules',1)]
 for i,(p_,n_,u,e_,t_,g_) in enumerate(R_,6):
     w.append([p_,n_,u,e_ if u is None else f'=C{i}*$B$2*(1+$B$3)',f'=B{i}*D{i}',t_])
     if g_: w.cell(i,3 if u is not None else 4).fill=Y

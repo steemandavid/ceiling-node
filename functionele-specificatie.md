@@ -69,5 +69,5 @@ Status: 27/12/2026. Eén ontwerp voor alle kamers (ca 20 nodes). Uitgewerkt in h
 - Microfoon is PDM: in ESPHome `pdm: true`, klok GPIO11, data GPIO12. GPIO10 is vrij.
 - Temperatuurcorrectie van de SHT40 instellen in ESPHome na meting op het prototype.
 - Geen schroefgaten: een nog te ontwerpen 3D-geprinte houder draagt sirene en UPS-module en klikt in de openingen van de print.
-- JLCPCB bestukt enkel de voorkant; klemmen, C1 en C4 worden zelf gesoldeerd.
+- JLCPCB bestukt enkel de voorkant; klemmen, C1 en C4 worden zelf gesoldeerd. Sinds v4.5 ook de SCD40 (6 nodes).
 - Idee voor de houder: een geluidsgeleider (waveguide) die het geluid van de sirene naar de twee openingen in de print leidt.
