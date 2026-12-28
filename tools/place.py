@@ -1,5 +1,5 @@
 import pcbnew,math,xml.etree.ElementTree as ET,sys
-N='ceiling-node-v4'; O='/home/john/claudecode/projects/ceiling-node/'+N; OX,OY=150,120
+N='ceiling-node-v4'; O='/tmp/claude-1000/s/099863721060/scratchpad/B/'+N; OX,OY=150,120
 mm=lambda v:int(round(v*1e6)); VP=lambda x,y:pcbnew.VECTOR2I(mm(x+OX),mm(y+OY))
 b=pcbnew.CreateEmptyBoard(); b.SetCopperLayerCount(4); b.SetFileName(f'{O}/{N}.kicad_pcb')
 ds=b.GetDesignSettings(); ds.m_CopperEdgeClearance=mm(.4); ds.m_MinThroughDrill=mm(.2)
@@ -44,7 +44,7 @@ def slot(p,q,w=1.0):
     dx,dy=q[0]-p[0],q[1]-p[1]; L=math.hypot(dx,dy); nx,ny=-dy/L*w/2,dx/L*w/2; ux,uy=dx/L*w/2,dy/L*w/2
     line((p[0]+nx,p[1]+ny),(q[0]+nx,q[1]+ny),E_); line((p[0]-nx,p[1]-ny),(q[0]-nx,q[1]-ny),E_)
     arc((q[0]+nx,q[1]+ny),(q[0]+ux,q[1]+uy),(q[0]-nx,q[1]-ny),E_); arc((p[0]+nx,p[1]+ny),(p[0]-ux,p[1]-uy),(p[0]-nx,p[1]-ny),E_)
-slot((41.9,-16.6),(41.9,-9.6))
+slot((41.9,-15.4),(41.9,-10.8))
 HOLES=[(sx*26.7,sy*12.5) for sx in(-1,1) for sy in(-1,1)]
 for i,(x,y) in enumerate(HOLES):
     f=pcbnew.FootprintLoad('/usr/share/kicad/footprints/MountingHole.pretty','MountingHole_3.2mm_M3'); f.SetReference(f'H{i+1}'); f.SetValue('M3'); f.Reference().SetVisible(False); f.Value().SetVisible(False); f.SetBoardOnly(True); f.SetExcludedFromBOM(True); b.Add(f); f.SetPosition(VP(x,y))
@@ -72,7 +72,7 @@ def register(fp):
             c=p.GetPosition(); s=max(p.GetSize().x,p.GetSize().y,p.GetDrillSize().x)/2e6+.25; placed.append((not bk,c.x/1e6-OX-s,c.y/1e6-OY-s,c.x/1e6-OX+s,c.y/1e6-OY+s))
 def rdist(bx,cx,cy): # min distance point-box
     dx=max(bx[0]-cx,0,cx-bx[2]); dy=max(bx[1]-cy,0,cy-bx[3]); return math.hypot(dx,dy)
-def ok(bx,bk,g=.05):
+def ok(bx,bk,g=.3):
     far=max(math.hypot(x,y) for x in(bx[0],bx[2]) for y in(bx[1],bx[3]))
     if far>(32.7 if bk else 48.9): return False
     if rdist(bx,0,0)<PIR+.5: return False

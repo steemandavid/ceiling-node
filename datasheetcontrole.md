@@ -58,7 +58,11 @@ Footprints: van elk type zijn padnummers, afmetingen en polariteit naast de data
 
 - ERC: 0 fouten, 1 onschuldige waarschuwing (thermisch vlak van U13).
 - Plaatsing: geen overlappende onderdelen, geen kortsluitingen, geen randfouten. Resterend: 12 gaatjes van 0,2 mm in de standaardfootprint van de ESP32 (bij het routeren nakijken) en overlappende opdruk (cosmetisch).
-- 459 verbindingen zijn nog niet gerouteerd.
+- Gerouteerd op 4 lagen: 0 open verbindingen, 0 kortsluitingen, 0 afstandsfouten tussen sporen. De netten komen overeen met het schema.
+- Laag 2 is een ononderbroken massavlak (6230 mm2, zonder sporen). Ruim 360 extra massavia's.
+- Schakelsporen van de drie omvormers: 2,8 tot 4,5 mm, enkel op de bovenlaag.
+- Resterende meldingen in KiCad, niet storend: 10 losse sporeindjes, 1 massaklem (J3) met een los koperstukje op de achterlaag, 4x 0,2994 in plaats van 0,3000 mm van koper tot rand (afronding bij het opvullen), USB-opdruk aan de rand, opdruk van U9 over een soldeervlak.
+- Nog niet nagekeken: draairichting van de onderdelen in de plaatsingsviewer van JLCPCB.
 
 ## Storing (zendamateur) en ESD
 
