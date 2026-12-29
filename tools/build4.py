@@ -227,24 +227,28 @@ V('47k',78,14,side='l'); V('10k',78,18,side='l'); W((78,17),(78,18)); W((78,21),
 FET('P','Q2',84,18,'x'); W((85,16),(85,14)); W((85,20),(91,20),(91,18),(94,18)); V('100k',91,20); P('GND',91,23)
 FET('P','Q1',96,18,'x'); W((97,16),(97,14)); W((97,20),(97,24),(98,24)); L('UPS_12V',98,24,'r','input')
 CG('100u/35V',104,14) ; P('+12V',106,14); FLAG(101,14)
-J2('J3','UPS 5V IN',122,16,rp=(122,13.7),vp=(122,14.5)); J3P('J9','ACCU',122,19,rp=(122,21.6),vp=(122,22.4))
-W((120,16),(114,16)); P('+5V_UPS',114,16); W((120,17),(117,17),(117,22)); W((120,19),(117,19)); P('GND',117,22); W((120,18),(115,18)); L('VBAT',119,18,'l','output'); wires.pop(); W((120,18),(119,18)); EX[0]=True; H('220R 2A',70,30,below=False); EX[0]=False; L('UPS_OUT',73,30); L('UPS_12V',70,30,'l','output')
-W((120,20),(112,20),(112,21)); L('VBAT',112,20,'l','output'); V('100k',112,21); V('100k',112,24); P('GND',112,27); W((112,24),(107,24)) ; L('ADC_BAT',107,24,'l','output') if False else None
+J2('J3','SHIELD 5V',121.5,16,rp=(121.5,13.7),vp=(121.5,14.5)); J2('J9','SHIELD ACCU',121.5,19,rp=(121.5,21.6),vp=(121.5,22.4))
+W((119.5,16),(114,16)); P('+5V_UPS',114,16); W((119.5,17),(117,17),(117,22)); W((119.5,19),(117,19)); P('GND',117,22); EX[0]=True; H('220R 2A',70,30,below=False); EX[0]=False; L('UPS_ACCU',73,30); L('UPS_12V',70,30,'l','output')
+W((119.5,20),(112,20),(112,21)); L('VBAT',112,20,'l','output'); V('100k',112,21); V('100k',112,24); P('GND',112,27); W((112,24),(107,24)) ; L('ADC_BAT',107,24,'l','output') if False else None
 wires.pop(); W((112,24),(116,24)); CG('100n',116,24); W((116,24),(118,24)); L('ADC_BAT',118,24,'r','output')
 T('Netspanning boven 9,7 V: U1 geleidt, Q2 zet Q1 dicht, de accu wordt niet belast.\nValt ze weg: Q1 gaat open; tot dan loopt de stroom al via zijn interne diode.',80,28.3)
-T('J3: 1=5V+  2=5V-      J9: 1=BAT+  2=BAT-  3=BAT+',88,8.6)
+T('Aansluitblok 18650-shield:  J3: 1=5V+ (laden)  2=GND    J9: 1=GND  2=BAT+',77,8.6)
 # ================= bucks
-def BUCK(y,title,vin,vout,sym,ref,lcsc,ind,note):
+def BUCK(y,title,vin,vout,sym,ref,lcsc,ind,note,fb=None):
     BOX(5,y-7,60,y+8,title); x=22
     P(vin,7,y-1); W((7,y-1),(x-4,y-1)); CG('10u/25V',7,y-1); CG('10u/25V',12,y-1)
     S('Regulator_Switching',sym,ref,sym+'-7',x,y,lcsc=lcsc,mpn=sym+'-7',rp=(x,y-3.6),vp=(x,y-2.8),just='center'); P('GND',x,y+3)
     W((x-4,y+1),(x-5,y+1),(x-5,y-1))
     W((x+4,y),(x+5,y)); H('100n',x+5,y,below=True); W((x+8,y),(x+8,y-1)); W((x+4,y-1),(x+9,y-1)); H(ind,x+9,y-1); W((x+12,y-1),(x+32,y-1))
-    W((x+4,y+1),(x+5,y+1),(x+5,y+3),(x+14,y+3),(x+14,y-1)); CG('22u/25V',x+16,y-1); CG('22u/25V',x+22,y-1); P(vout,x+32,y-1); FLAG(x+28,y-1)
-    T(note,31,y+5)
+    if fb:
+        sv=dict(ex); ex['R']=52; EX[0]=True
+        W((x+4,y+1),(x+5,y+1),(x+5,y+3),(x+14,y+3)); W((x+14,y-1),(x+14,y)); V(fb[0],x+14,y,side='l'); V(fb[1],x+14,y+3,side='l'); P('GND',x+14,y+6); EX[0]=False; ex.clear(); ex.update(sv)
+    else: W((x+4,y+1),(x+5,y+1),(x+5,y+3),(x+14,y+3),(x+14,y-1))
+    CG('22u/25V',x+16,y-1); CG('22u/25V',x+22,y-1); P(vout,x+32,y-1); FLAG(x+28,y-1)
+    T(note,31 if not fb else 39,y+5)
 BUCK(42,'3. Voeding UPS-lader 5 V (enkel uit het net)','+12V_IN','+5V_UPS','AP63205WU','U2','C2071056','4u7H','Laadstroom van het accushield: 0,5 A gemeten.')
 BUCK(59,'4. Systeem 5 V (blijft aan op accu)','+12V','+5V','AP63205WU','U3','C2071056','4u7H','Voedt PIR, zoemer en de schakelbare 5 V.')
-BUCK(76,'5. Systeem 3,3 V (blijft aan op accu)','+12V','+3V3','AP63203WU','U4','C780769','3u9H','Voedt ESP32-S3 en sensoren.')
+BUCK(76,'5. Systeem 3,3 V (blijft aan op accu)','+12V','+3V3','AP63200WU','U4','C2071868','10uH','Voedt ESP32-S3 en sensoren.\n0,8 V x (1 + 68k / 22k) = 3,27 V',('68k','22k'))
 # ================= load switch
 BOX(5,86,60,104,'6. Schakelbare 5 V (uit in spaarstand)'); x,y=24,93
 P('+5V',10,y-1); W((10,y-1),(x-4,y-1)); CG('10u/25V',10,y-1)
@@ -268,7 +272,7 @@ T('Op USB alleen: ESP32 en sensoren werken, de sirene niet.\nVoor uploads vanaf 
 BOX(63,35,126,104,'8. ESP32-S3-WROOM-1-N16R8'); x,y=95,64
 S('RF_Module','ESP32-S3-WROOM-1','U7','ESP32-S3-WROOM-1-N16R8',x,y,lcsc='C2913202',mpn='ESP32-S3-WROOM-1-N16R8',rp=(x+1,y-11.6),vp=(x+1,y+12)); P('GND',x,y+11)
 W((95,53),(95,47),(112,47)); CG('22u/25V',100,47); CG('100n',106,47); P('+3V3',112,47)
-lft=[('ESP_EN',55),('BOOT',57),('ADC_12V',58),('ADC_BAT',59),(0,60),('SIREN',61),('LED_WIT',62),('BUZZER',63),('PIR',64),('I2C_SDA',65),('I2C_SCL',66),(0,67),('MIC_CLK',68),('MIC_SD',69),('AMP_BCLK',70),('AMP_LRCLK',71),('ROOK',72),('5V_SW_EN',73)]
+lft=[('ESP_EN',55),('BOOT',57),('ADC_12V',58),('ADC_BAT',59),(0,60),('SIREN',61),('LED_WIT',62),('BUZZER',63),('PIR',64),('I2C_SDA',65),('I2C_SCL',66),('BAT_EN',67),('MIC_CLK',68),('MIC_SD',69),('AMP_BCLK',70),('AMP_LRCLK',71),('ROOK',72),('5V_SW_EN',73)]
 rgt=[('TXD0',55),('RXD0',56),('IR_TX',57),('IR_RX',58),('USB_DM',59),('USB_DP',60),('AMP_DIN',61),(0,62),(0,63),(0,64),('LED_STATUS',65),('IO39',66),('IO40',67),('IO41',68),('IO42',69),(0,70),(0,71),('AMP_SD',72),('RGB_DATA',73)]
 for lab,yy in lft:
     if lab: W((89,yy),(87,yy)); L(lab,87,yy,'l')
@@ -346,9 +350,9 @@ P('+3V3',216,102); V('4k7',216,102); W((216,105),(222,105)); J2('J7','ROOK (1=CO
 H('10k',212,105); W((215,105),(216,105)); W((212,105),(208,105)); CG('100n',210,105); L('ROOK',208,105,'l','output')
 # PIR
 W((201,115),(203,115)); P('+5V',201,115); H('100',203,115); W((206,115),(222,115)); W((215,115),(215,114)); L('PIR_5V',215,114,'u'); W((221,116),(221,116)); CG('100u/10V',209,115)
-J3P('J8','HC-SR501',224,116,rp=(224,112.6),vp=(224,118.6))
+S('Connector_Generic','Conn_01x03','J8','HC-SR501',224,116,fp='Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical',rp=(224,112.6),vp=(224,118.6),just='center')
 W((222,117),(221,117),(221,119)); P('GND',221,119); W((222,116),(219,116),(219,122)); H('1k',216,122); L('PIR_OUT',219,122,'d'); W((216,122),(210,122)); CG('100n',212,122); L('PIR',210,122,'l','output')
-T('J8: 1=5V  2=OUT  3=GND',212,127)
+T('J8 (pinheader): 1=5V  2=OUT  3=GND,\nrecht tegenover de header van de PIR.',205,127)
 # emergency light
 x,y=152,139
 FET('N','Q5',x,y); L('LED_WIT',x-14,y,'l','input'); H('1k',x-12,y); W((x-14,y),(x-12,y)); V('100k',x-13,y); P('GND',x-13,y+3); W((x-9,y),(x-2,y))
@@ -373,14 +377,19 @@ for yy,xs,nn,v in((12,(234,242,250,258),'+5V_SW','10u/25V'),(19,(234,242,250),'+
     for xx in xs: P(nn,xx,yy); CG(v,xx,yy)
 T('C78-C81 bij de RGB-leds, C82 bij de IR-leds,\nC83 bij de sirene, C84 bij het noodlicht,\nC85 bij de zoemer, C86 bij de sensoren,\nC87 bij de microfoon.',232,32.5); EX[0]=False
 # ================= 17 boost accu -> 11,65 V
-BOX(231,43,266,78,'17. Accu naar 11,65 V'); EX[0]=True; ex.update(R=49,C=87,D=23,L=5); x,y=244.5,54
-W((234,53),(241.5,53)); L('VBAT',234,53,'u'); FLAG(238,53); CG('22u/25V',234,53); W((241.5,55),(240.5,55),(240.5,53))
+BOX(231,43,266,97,'17. Accu naar 11,65 V, met afschakeling'); EX[0]=True; ex.update(R=49,C=87,D=23,L=5); x,y=244.5,54
+W((234,53),(241.5,53)); L('VBAT',234,53,'u'); FLAG(238,53); CG('22u/25V',234,53); W((241.5,55),(240.5,55)); L('BAT_EN',240.5,55,'d','input')
 S('Regulator_Switching','MT3608','U17','MT3608',x,y,fp='Package_TO_SOT_SMD:SOT-23-6',lcsc='C84817',mpn='MT3608',rp=(x+.5,y+2.8),vp=(x+.5,y+3.6)); P('GND',x,y+3)
 W((240.5,53),(240.5,49.5),(243,49.5)); H('4u7H',243,49.5); W((246,49.5),(248.5,49.5),(248.5,53)); W((247.5,53),(248.5,53)); H('SS34',248.5,53); W((251.5,53),(262.5,53)); L('UPS_OUT',262.5,53,'u')
 W((247.5,55),(249,55),(249,56),(252.5,56)); V('100k',252.5,53); V('5k1',252.5,56); V('330',252.5,59); P('GND',252.5,62)
 CG('22u/25V',258,53); W((234,66),(235,66)); L('VBAT',234,66,'u'); CG('22u/25V',235,66)
 L('UPS_OUT',242,66,'u'); W((242,66),(255,66)); CG('22u/25V',243,66); CG('22u/25V',249,66); CG('100n',255,66); EX[0]=False
-T('Rechtstreeks uit de 18650 (schakelaar van het shield op OFF).\nUitgang: 0,6 V x (1 + 100k / 5,43k) = 11,65 V, dus lager dan\nde netspanning. Diepontlading: de beveiliging van accu en\nshield schakelt af; de MT3608 stopt pas onder 2 V.',231.8,71.5)
+T('Rechtstreeks uit de 18650 (schakelaar van het shield op OFF).\nUitgang: 0,6 V x (1 + 100k / 5,43k) = 11,65 V, dus lager dan\nde netspanning.',231.8,71.5)
+W((242,79),(251,79),(251,80)); L('UPS_OUT',242,79,'l','input'); V('100k',246,79,side='l') if False else None
+EX[0]=True; ex['R']=54
+P('+3V3',238.5,83); V('10k',238.5,83,side='l'); W((236,86),(243,86)); L('BAT_EN',236,86,'l','input'); V('100k',246,79,side='l'); V('22k',241,86,side='r'); P('GND',241,89); EX[0]=False
+W((246,82),(248,82)); W((246,82),(246,84)); FET('P','Q13',250,82,'x'); FET('N','Q14',245,86); P('GND',246,88); W((251,84),(254,84)); L('UPS_ACCU',254,84,'r','output')
+T('Accu leeg: de ESP32 trekt BAT_EN laag (GPIO10, open drain).\nU17 stopt en Q13 opent. Zonder 3,3 V blijft BAT_EN laag, dus de\naccu blijft los tot er weer netspanning of USB is. Bij een herstart\nvan de ESP32 houdt R55 de accu ingeschakeld.',231.8,91.3)
 # ----- junctions
 def on(p,w):
     (ax,ay),(bx,by)=w
@@ -392,7 +401,7 @@ for p in sorted(cand):
     if c>=3: body.append(['junction',['at',g(p[0]),g(p[1])],['diameter','0'],['color','0','0','0','0'],U()])
 for a,b in wires: body.append(['wire',['pts',['xy',g(a[0]),g(a[1])],['xy',g(b[0]),g(b[1])]],['stroke',['width','0'],['type','default']],U()])
 sch=['kicad_sch',['version','20260306'],['generator',Q('eeschema')],['generator_version',Q('10.0')],['uuid',root],['paper',Q('User'),'690','420'],
- ['title_block',['title',Q('Ceiling node v4')],['date',Q('2026-12-29')],['rev',Q('4.6')],['comment','1',Q('ESP32-S3, 13,8 V, UPS met 18650, assemblage door JLCPCB')]],libs]+body+[['sheet_instances',['path',Q('/'),['page',Q('1')]]],['embedded_fonts','no']]
+ ['title_block',['title',Q('Ceiling node v4')],['date',Q('2026-12-29')],['rev',Q('4.7')],['comment','1',Q('ESP32-S3, 13,8 V, UPS met 18650, assemblage door JLCPCB')]],libs]+body+[['sheet_instances',['path',Q('/'),['page',Q('1')]]],['embedded_fonts','no']]
 open(f'{O}/{N}.kicad_sch','w').write(dump(sch)+'\n')
 for s in own: 
     pass
@@ -407,7 +416,7 @@ def fpw(name,descr,attr,items,model=''):
     open(f'{O}/{N}.pretty/{name}.kicad_mod','w').write(f'(footprint "{name}"\n\t(version 20241229)\n\t(generator "pcbnew")\n\t(layer "F.Cu")\n\t(descr "{descr}")\n\t(attr {attr})\n'+items+model+')\n')
 def txt(yr,yv,name): return f'\t(property "Reference" "REF**" (at 0 {yr} 0) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))))\n\t(property "Value" "{name}" (at 0 {yv} 0) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))\n'
 def rect(x1,y1,x2,y2,l,w): return f'\t(fp_rect (start {x1} {y1}) (end {x2} {y2}) (stroke (width {w}) (type solid)) (fill no) (layer "{l}"))\n'
-for n in (2,3):
+for n in (2,):
     nm=f'KF350-3.5-{n}P'; w=3.5*n/2
     it=txt(-4.6,4.6,nm)+rect(-w,-3.5,w,3.4,'F.Fab',.1)+rect(-w-.05,-3.55,w+.05,3.45,'F.SilkS',.12)+rect(-w-.6,-3.8,w+.6,3.7,'F.CrtYd',.05)
     for i in range(n): it+=f'\t(pad "{i+1}" thru_hole {"rect" if i==0 else "circle"} (at {3.5*(i-(n-1)/2)} 0) (size 2 2) (drill 1.1) (layers "*.Cu" "*.Mask"))\n'

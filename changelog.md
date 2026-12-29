@@ -1,5 +1,24 @@
 # Ceiling node: changelog
 
+## 2026-12-30: v4.7, low-battery cut-off, shield connector, PIR header
+
+- U4 AP63203 (nearly sold out) replaced by AP63200 with R53 68k / R54 22k and L3 10 uH: 3.27 V.
+- Low-battery cut-off: Q13, Q14, R55-R57, driven by GPIO10 (open drain). It latches off until mains or USB returns, so a
+  node with only a battery does not start. Firmware switches off below 3.0 V, except during a fire alarm.
+- J3 and J9 are now two adjacent 2-pole terminals: 5V+, GND, GND, BAT+. The 3-pole terminal type is gone.
+- J8 is a 1x3 pin header opposite the header of the PIR module. The other terminals moved: two left, two right.
+- Speaker terminal marked + and -. Board name moved to the bottom, between BOOT and RESET.
+- PIR 3D model and dimension drawing use the measured size (32.4 x 24.1 x 13.4 mm).
+- Firmware: `rmt_symbols: 96` on the RGB LEDs, otherwise the IR transmitter had no RMT memory left. Compiles; never run on
+  hardware.
+- ERC: 1 known harmless warning. DRC: 0 unconnected, 0 shorts, 0 dangling; left: 6 thermal relief, 3 intentional courtyard
+  overlaps (adjacent terminals), 5 silkscreen, and text field messages.
+- Board text is now "ceiling-node v4" and "2027 www.steeman.be".
+- New budget, 15 % contingency included: prototype order about EUR 416 (5 bare boards, 2 assembled, 1 node finished);
+  series of 20 about EUR 1,608, or EUR 80 per node. Higher than before because part minimums, handling fee, customs and
+  shipping of loose parts are now included. Bare boards, shipping and customs are estimates without a quote.
+- Working photos had been pushed by mistake in the v4.6 commit; removed from the history, `Pictures/` is now ignored.
+
 ## 2026-12-29: v4.6, battery boost converter
 
 - Measured the 18650 shield that is in stock (20 pieces, "18650 Battery Shield V3"): it is the 5 V version, not the 12 V

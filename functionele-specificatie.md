@@ -66,7 +66,7 @@ Status: 27/12/2026. Eén ontwerp voor alle kamers (ca 20 nodes). Uitgewerkt in h
 
 ## Aanvulling v4.4 (28/12/2026)
 
-- Microfoon is PDM: in ESPHome `pdm: true`, klok GPIO11, data GPIO12. GPIO10 is vrij.
+- Microfoon is PDM: in ESPHome `pdm: true`, klok GPIO11, data GPIO12. GPIO10 schakelt sinds v4.7 de accu af.
 - Temperatuurcorrectie van de SHT40 instellen in ESPHome na meting op het prototype.
 - Geen schroefgaten: een nog te ontwerpen 3D-geprinte houder draagt sirene en UPS-module en klikt in de openingen van de print.
 - JLCPCB bestukt enkel de voorkant; klemmen, C1 en C4 worden zelf gesoldeerd. Sinds v4.5 ook de SCD40 (6 nodes).
@@ -78,3 +78,11 @@ Status: 27/12/2026. Eén ontwerp voor alle kamers (ca 20 nodes). Uitgewerkt in h
 - De print maakt zelf 11,65 V uit de accu (U17, MT3608). De 5 V- en 3 V-uitgang van het shield blijven ongebruikt: schakelaar op OFF.
 - Aansluiting: J3 (5V+ en 5V-) naar de micro-USB-ingang van het shield; J9 (BAT+ en BAT-) naar de accu. J9 heeft BAT- in het midden en BAT+ aan beide kanten.
 - Load-sharing-mod van het shield is niet nodig: met netspanning voedt de accu niets, op het eigen verbruik van de omvormer na.
+
+## Aanvulling v4.7 (30/12/2026)
+
+- Lege accu: melding in Home Assistant onder 3,3 V ("Accu bijna leeg"); onder 3,0 V (drie metingen, 10 s uit elkaar) schakelt de node zichzelf uit en laat hij de accu los tot de netspanning terug is. Bij brandalarm gebeurt dat niet.
+- Eén aansluitblok voor het shield, gemerkt 18650-SHIELD: 5V+ en GND (J3, naar de laadingang), GND en BAT+ (J9, naar de accu). Vervangt de aansluiting van v4.6.
+- PIR: pinheader J8 recht tegenover de header van de module, met dezelfde volgorde (5V, OUT, GND): drie rechte draden.
+- Luidsprekerklem met + en -, zodat meerdere luidsprekers in fase aangesloten worden.
+- Eerst één prototype bestellen, de rest later.

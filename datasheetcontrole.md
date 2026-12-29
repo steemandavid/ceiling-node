@@ -1,4 +1,4 @@
-# Controle datasheets en footprints, ceiling-node v4.6 (29/12/2026)
+# Controle datasheets en footprints, ceiling-node v4.7 (30/12/2026)
 
 Alles is op papier gecontroleerd (datasheet, footprint, ERC, DRC). Er is nog niets gebouwd of gemeten.
 
@@ -11,14 +11,15 @@ Alles is op papier gecontroleerd (datasheet, footprint, ERC, DRC). Er is nog nie
 | Versterker MAX98357A (U13) | Aan/uit-pin mag niet boven zijn eigen voeding komen, en die gaat uit in spaarstand | 10k in serie (R18) |
 | IR-zender TSAL6400 | Bundel van maar ±25°, recht naar de vloer | 6 brede leds (±60°) verspreid over de rand; sinds v4.5 XL-2835IR-T202, ca. 95 mA per reeks |
 | Lichtsensor LTR-303 (U10) | Datasheet vraagt 1 µF | C31 = 1 µF |
-| Accu en PIR | JST-stekkers | Schroefklemmen J3 (2P), J9 (3P), J8 (3P) |
+| Accu en PIR | JST-stekkers | Schroefklemmen J3 en J9 (elk 2P) voor het shield, pinheader J8 voor de PIR (v4.7) |
 | Klemmen KF350 | KiCad-footprint was van een ander merk | Eigen footprints volgens de Kefa-tekening |
 
 ## Per onderdeel
 
 | Onderdeel | Grens volgens datasheet | In ons ontwerp | Oordeel |
 |---|---|---|---|
-| AP63205 / AP63203 | 3,8 tot 32 V in, 2 A | 13,8 V; pinout, spoel en condensatoren volgens datasheet | ok |
+| AP63205 (U2, U3) | 3,8 tot 32 V in, 2 A | 13,8 V; pinout, spoel en condensatoren volgens datasheet | ok |
+| AP63200 (U4) | zelfde pinout; 0,8 V referentie; voor 3,3 V raadt de tabel 6,8 uH aan, 2,2 tot 10 uH bruikbaar | 68k / 22k = 3,27 V; 10 uH | ok, stabiliteit bij wifi-pieken meten op het prototype |
 | SMBJ15CA (D1, beide richtingen) | sperspanning 15 V, klemt op 24,4 V | 13,8 V, regelaars verdragen 32 V | ok, voeding nooit boven 15 V |
 | PTC SMD1812P110TF/24 (F1-F3) | 1,1 A vasthouden bij 20 °C, 24 V | ca. 1,3 A verdeeld over J1 en J2 | ok als beide klemmen aangesloten zijn; te krap bij 2 A laadstroom |
 | Polariteitsbrug AO3407A + AO3404A (Q9-Q12) | 30 V, gate ±20 V | gate ca. 9,5 V bij 13,8 V, 16,8 V bij 24,4 V | ok |
@@ -49,7 +50,7 @@ Footprints: van elk type zijn padnummers, afmetingen en polariteit naast de data
 - Print Ø 100 mm, 1,6 mm dik. Achterkant: enkel schroefklemmen, C1 en C4, binnen het gat van Ø 70 mm; daarnaast testpads.
 - Hoogste onderdelen achteraan 8,8 mm (klemmen), vooraan 6,5 mm (SCD40).
 - USB-C linksboven op de voorkant, BOOT en RESET onderaan; stekker gaat zijdelings in.
-- Lensgat Ø 23,5 mm voor de HC-SR501, module 32 x 24 mm erachter.
+- Lensgat Ø 23,5 mm voor de HC-SR501, lens gemeten Ø 22,8 mm; module 32,4 x 24,1 mm erachter, 13,4 mm hoog. Enkel de plastic lenshouder raakt de print, dus er mogen sporen onder liggen.
 - Twee openingen voor de sirene, elk 15,4 x 24,6 mm (357 mm2 per kant).
 - Geen schroefgaten meer. De houder kan met haakjes in de uiteinden van de openingen klikken.
 - SHT40 (U8) en SPA06 (U9) staan op een eiland met freesgleuven van 1,5 mm rondom, zonder massavlak.
@@ -59,7 +60,7 @@ Footprints: van elk type zijn padnummers, afmetingen en polariteit naast de data
 ## Spoorbreedte
 
 - Doel: 1,5 mm voor ingang en 12 V, 1,0 mm voor 5 V en 3,3 V, 0,5 mm voor leds, luidspreker en andere middelgrote stromen.
-- Aandeel op volle breedte: ingang 84 %, 12 V en accu 76 %, 5 V en 3,3 V 83 %, middelgrote stromen 97 %. De rest is smaller bij de aansluitingen en op krappe doorgangen, meestal 0,6 mm of meer.
+- Aandeel op volle breedte: ingang 85 %, 12 V en accu 76 %, 5 V en 3,3 V 80 %, middelgrote stromen 97 %. De rest is smaller bij de aansluitingen en op krappe doorgangen, meestal 0,6 mm of meer.
 - Smaller dan 0,6 mm: 5 V 0,3 mm, geschakelde 5 V 1,0 mm (samen over de hele print). 3,3 V: 23 mm, bewust dun naar het sensoreiland (warmte).
 
 ## Eindcontrole
@@ -67,8 +68,8 @@ Footprints: van elk type zijn padnummers, afmetingen en polariteit naast de data
 - ERC: 0 fouten, 1 onschuldige waarschuwing (thermisch vlak van U13).
 - DRC: 0 open verbindingen, 0 kortsluitingen, 0 afstandsfouten, 0 losse sporen of via's. De netten komen overeen met het schema; de 199 pariteitsmeldingen gaan enkel over tekstvelden (Description, Datasheet).
 - Laag 2 is een massavlak zonder sporen.
-- Schakelsporen van de drie verlagende omvormers: 2,8 tot 4,5 mm; van de accu-omvormer: ongeveer 7 mm, enkel op de bovenlaag.
-- Resterende meldingen: 5 massa-aansluitingen met minder koperbruggen (J9 en J10 op twee lagen, C68; allemaal verbonden), opdruk van U9 en D22 op een soldeervlak en USB-opdruk aan de rand.
+- Schakelsporen van de drie verlagende omvormers: 3,1 tot 4,6 mm; van de accu-omvormer: ongeveer 7 mm, enkel op de bovenlaag.
+- Resterende meldingen: 6 massa-aansluitingen met minder koperbruggen (allemaal verbonden), 3 overlappende vrije zones van klemmen die bewust tegen elkaar staan (J3/J9, J7/J8, J1/J8), opdruk van U9 en D22 op een soldeervlak en USB-opdruk aan de rand.
 - Nog niet nagekeken: draairichting van de onderdelen in de plaatsingsviewer van JLCPCB.
 
 ## Accu-omvormer (v4.6)
@@ -84,7 +85,15 @@ Footprints: van elk type zijn padnummers, afmetingen en polariteit naast de data
 
 - Geschatte belasting op accu: sirene 200 mA + noodlicht 95 mA + ESP32 en sensoren ca. 90 mA = 385 mA bij 12 V (4,6 W).
 - 11,65 V ligt onder de netspanning, zodat de accu normaal niet bijspringt bij spanningsval over de kabel.
-- De MT3608 stopt pas onder 2 V. Diepontlading wordt voorkomen door de beveiliging in de accu en op het shield.
+- De MT3608 stopt pas onder 2 V. Sinds v4.7 schakelt de node de accu zelf af rond 3,0 V; de beveiliging in de accu en op het shield blijft als reserve.
+
+### Afschakeling van een lege accu (v4.7)
+
+- De ESP32 trekt BAT_EN (GPIO10, open drain) laag. U17 stopt en Q13 opent.
+- Zonder 3,3 V blijft BAT_EN laag, dus de accu blijft los tot er weer netspanning of USB is. **Een node met enkel een accu start daarom niet.**
+- Bij een herstart van de ESP32 houdt R55 de accu ingeschakeld: BAT_EN is dan 3,27 V x 22k / 32k = 2,25 V. Nodig: 1,5 V voor U17, hoogstens 1,45 V voor Q14.
+- R57 houdt BAT_EN laag als er via de accumeting een kleine lekstroom in de uitgeschakelde 3,3 V loopt.
+- Na het afschakelen blijven over: R50 tot R52 (ca. 28 uA), de accumeting R8/R9 (ca. 15 uA), U17 in rust en het eigen verbruik van het shield (gemeten 0,348 mA met de schakelaar aan).
 
 Gemeten aan het shield (29/12/2026): 5 V-uitgang 4,96 tot 5,06 V onbelast; 720 mA in ca. 6,4 ohm bij 1,14 A uit de accu, 75 min zonder merkbare opwarming; 0,348 mA in rust met de schakelaar aan; laadstroom 0,5 A; alle massa's doorverbonden; 99,4 x 29 x 23,8 mm met accu.
 
@@ -110,5 +119,6 @@ Zelfde type als in de ESP32 launch controller: daar rechtstreeks op 9,0 tot 12,6
 - 18650-shield: BAT+ belasten met ongeveer 1,6 A of meer, om te zien of de beveiliging te vroeg ingrijpt.
 - Omvormer U17 op het prototype: spanning, warmte en rimpel bij volle belasting, en of de 12 V niet wegvalt bij het omschakelen.
 - De antenne zit 1,6 mm van het beton: wifibereik testen met het prototype.
-- HC-SR501 en sirene: maten van de echte exemplaren nameten voor de bestelling.
+- Sirene: maten van het echte exemplaar nameten voor de bestelling. (HC-SR501: gemeten.)
+- Afschakeling bij een lege accu testen, en de accumeting vergelijken met een multimeter.
 - 3D-geprinte houder voor print, PIR-module, sirene en 18650-shield.

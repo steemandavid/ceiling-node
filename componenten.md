@@ -20,13 +20,12 @@ Voorraad en stuksprijs (USD, kleinste afname) uit de JLCPCB-catalogus op 27/12/2
 | IR-zender (breed, ±60°) | 6x VSMY5940X01 | C6326600 | 3001 | 1,06 | vervallen in v4.5, zie onderaan |
 | 3,3 V voor SCD40 en microfoon | AP2112K-3.3TRG1 | C51118 | 50031 | 0,17 | |
 | Regelaar 5 V (2x) | AP63205WU-7 | C2071056 | 24107 | 0,46 | 2 A, 3,8-32 V in |
-| Regelaar 3,3 V | AP63203WU-7 | C780769 | 1258 | 1,44 | 2 A, 3,8-32 V in |
+| Regelaar 3,3 V (sinds v4.7) | AP63200WU-7 | C2071868 | 13202 | 0,98 | 2 A, 3,8-32 V in, regelbaar |
 | MOSFET N | AO3400A | C20917 | 1176333 | 0,08 | basic part |
 | MOSFET P (accu-omschakeling) | 2x AO3407A | C15155 | 82970 | 0,10 | |
 | Spanningsbewaker | TLV431ASN1T1G (onsemi, 16 V) | C127592 | 10797 | 0,18 | niet de TI-versie: die verdraagt maar 6 V |
 | 5 V uit in spaarstand | TPS22918DBVR | C131941 | 14540 | 0,34 | |
 | Klemmen 3,5 mm | KF350-3.5-2P | C474892 | 20324 | 0,12 | |
-| Klemmen 3,5 mm (accu, PIR) | KF350-3.5-3P | C474893 | 10083 | | |
 
 Zelf te monteren: HC-SR501 (in huis), sirene (rond, 52 mm, 48 mm hoog), 18650-shield (5 V-versie, in huis) met beschermde 18650.
 Voeding: waarschijnlijk 13,8 V; elco's op de ingang 25 V.
@@ -72,7 +71,7 @@ Print: wit soldeermasker, zwarte opdruk. J10 (uitbreiding) blijft onbestukt.
 - Extra buffers: C78-C81 10 uF bij de RGB-leds, C82 bij de IR-leds, C83 bij de sirene, C84 bij het noodlicht, C85 bij de zoemer, C86 bij de sensoren, C87 1 uF bij de microfoon.
 - C1 en C4 (100 uF) staan achteraan, met verlengde soldeervlakken (5 x 2,2 mm) om met de hand te solderen.
 - Q6 (BC847) blijft: hij meet en begrenst de stroom van het noodlicht. Alle schakelaars zijn al MOSFETs.
-- Kleinste voorraden: AP63203 903, MP34DT05 503, klapferriet 323.
+- Kleinste voorraden (30/12/2026): klapferriet 285, MP34DT05 502.
 - Volledige lijst met prijzen: ceiling-node-v4/productie/bom-ceiling-node-v4.xlsx.
 
 ## Gewijzigd in v4.5 (28/12/2026)
@@ -98,7 +97,21 @@ Omvormer van de accu (3,0 tot 4,2 V) naar 11,65 V, omdat het 18650-shield enkel 
 | C88 tot C92, 22 uF 25 V | 0805 | C45783 | nee |
 | C93, 100 nF; R50 100k, R51 5k1, R52 330 | 0603 | | nee |
 
-- **AP63203 (U4, 3,3 V) bij JLCPCB: nog 6 stuks op 29/12/2026, nodig: 20.** Vóór de bestelling opnieuw nakijken. Zelfde familie en ruim op voorraad: AP63200WU-7 (C2071868, 13202 stuks), maar die is regelbaar en werkt op 500 kHz: vraagt twee weerstanden en een grotere spoel.
+- AP63203 (U4) was zo goed als uitverkocht: vervangen in v4.7, zie hieronder.
+
+## Gewijzigd in v4.7 (30/12/2026)
+
+| Functie | Onderdeel | Nieuw type? |
+|---|---|---|
+| U4, regelaar 3,3 V | AP63200WU-7 (C2071868) in plaats van AP63203WU-7 | ja, vervangt AP63203 |
+| L3 | 10 uH, SWPA6045S100MT (C79272) in plaats van 3,9 uH | nee (ook L4) |
+| R53 68k, R54 22k | stellen 3,27 V in | nee |
+| Q13 AO3407A, Q14 AO3400A | maken een lege accu los | nee |
+| R55 10k, R56 100k, R57 22k | aansturing daarvan | nee |
+| J3 en J9 | elk KF350-3.5-2P, samen het aansluitblok voor het shield | nee; de 3-polige klem vervalt |
+| J8 | gewone pinheader 1x3, 2,54 mm | zelf te solderen, geen LCSC-nummer gekozen |
+
+De AP63203 was op 29/12/2026 bij JLCPCB terug op 1 stuk, met levertijden van 12 tot 32 weken elders.
 
 ## Processormodule
 

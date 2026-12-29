@@ -1,4 +1,4 @@
-# Ceiling node v4.4: volledige configuratie, als startpunt.
+# Ceiling node v4.7: volledige configuratie, als startpunt.
 # Compileert, maar is nog niet op echte hardware getest.
 # CO2-sensor: voeg co2.yaml toe onder packages. Bluetooth-proxy: bluetooth-proxy.yaml.
 substitutions:
@@ -79,6 +79,7 @@ globals:
   - {id: inbraak, type: bool, initial_value: "false"}
   - {id: brand_extern, type: bool, initial_value: "false"}
   - {id: op_accu, type: bool, initial_value: "false"}
+  - {id: accu_leeg_teller, type: int, initial_value: "0"}
   - {id: uitval_bevestigd, type: bool, initial_value: "false"}
   - {id: uitval_minuten, type: int, initial_value: "0"}
   - {id: stil, type: bool, initial_value: "false"}
@@ -137,9 +138,19 @@ sensor:
     name: Accuspanning
     id: spanning_accu
     attenuation: 12db
-    update_interval: 60s
+    update_interval: 10s
     filters:
       - multiply: 2.0        # 100k / 100k
+    on_value:
+      # Accu leeg: drie metingen na elkaar onder 3,0 V. Bij brand blijft de accu ingeschakeld.
+      - lambda: |-
+          bool leeg = id(op_accu) && x < 3.0f && !id(rook).state && !id(brand_extern);
+          id(accu_leeg_teller) = leeg ? id(accu_leeg_teller) + 1 : 0;
+      - if:
+          condition:
+            lambda: "return id(accu_leeg_teller) == 3;"
+          then:
+            - script.execute: accu_los
   - platform: wifi_signal
     name: Wifi-signaal
   - platform: internal_temperature
@@ -154,6 +165,16 @@ debug:
   update_interval: 30s
 
 binary_sensor:
+  - platform: template
+    name: Accu bijna leeg
+    device_class: battery
+    lambda: |-
+      static bool laag = false;
+      float v = id(spanning_accu).state;
+      if (isnan(v)) return {};
+      if (v < 3.3f) laag = true;
+      if (v > 3.4f) laag = false;
+      return laag;
   - platform: gpio
     pin: GPIO7
     name: Beweging
@@ -193,6 +214,14 @@ output:
   - {platform: ledc, id: pwm_status, pin: GPIO38, channel: 4, frequency: 1220Hz}
 
 switch:
+  # Hoog (losgelaten) = accu ingeschakeld. Laag = accu los, en dat blijft zo tot er weer netspanning of USB is.
+  - platform: gpio
+    pin:
+      number: GPIO10
+      mode: {output: true, open_drain: true}
+    id: accu_aan
+    internal: true
+    restore_mode: ALWAYS_ON
   - platform: gpio
     pin: GPIO4
     id: sirene
@@ -241,6 +270,7 @@ light:
     name: RGB
     pin: GPIO48
     num_leds: 4
+    rmt_symbols: 96         # anders blijft er geen RMT-geheugen over voor de IR-zender
     chipset: WS2812
     channel_colors: GRB
     restore_mode: ALWAYS_OFF
@@ -486,8 +516,22 @@ script:
                         - switch.turn_off: voeding_5v_sw
             - delay: 1min
 
+  - id: accu_los
+    then:
+      - logger.log: {level: WARN, format: "Accu leeg, de node schakelt zichzelf uit"}
+      - delay: 3s                # tijd om de laatste meting te versturen
+      - if:
+          condition:
+            lambda: "return id(op_accu) && !id(rook).state && !id(brand_extern);"
+          then:
+            - switch.turn_off: accu_aan
+            - delay: 5s          # hier komt de node enkel als er toch nog voeding is
+            - switch.turn_on: accu_aan
+            - globals.set: {id: accu_leeg_teller, value: "0"}
+
   - id: net_terug
     then:
+      - switch.turn_on: accu_aan
       - globals.set: {id: op_accu, value: "false"}
       - script.stop: net_weg
       - switch.turn_on: voeding_5v_sw

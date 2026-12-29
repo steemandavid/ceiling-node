@@ -36,6 +36,7 @@ Tijdens het draaien komt daar nog geheugen bij voor wifi, audio en het wekwoord.
 | HC-SR501, rookmelder, sirene | `gpio` |
 | Noodlicht, statusled | `ledc`, `monochromatic` |
 | Spanning net en accu | `adc` |
+| Accu afschakelen (GPIO10) | `gpio` switch, open drain |
 
 ## Conflicten
 
@@ -48,3 +49,4 @@ Tijdens het draaien komt daar nog geheugen bij voor wifi, audio en het wekwoord.
 | Geen echo-onderdrukking: wekwoord werkt slecht terwijl de luidspreker speelt | Hardware met één microfoon; beperking aanvaarden |
 | IR-ontvanger ziet de eigen IR-zender | Codes inleren terwijl de node niet zendt |
 | Op USB alleen is er geen 13,8 V: de node denkt dat de stroom uitvalt | Normaal bij testen op de werktafel |
+| RGB-leds namen het RMT-geheugen van de IR-zender in | `rmt_symbols: 96` bij de RGB-leds |
