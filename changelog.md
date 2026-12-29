@@ -1,5 +1,18 @@
 # Ceiling node: changelog
 
+## 2026-12-29: v4.6, battery boost converter
+
+- Measured the 18650 shield that is in stock (20 pieces, "18650 Battery Shield V3"): it is the 5 V version, not the 12 V
+  module the design assumed. On 5 V the emergency light would not work and the siren would be weak or silent.
+- Added a boost converter to the board: U17 MT3608, L6, D24, C88-C93, R50-R52. Output 11.65 V, fed straight from the
+  cell. Only one new part type. The shield is now only charger and holder; its switch stays OFF.
+- J9 is now the battery terminal: BAT+, BAT-, BAT+. The load sharing mod for the shield is not needed.
+- ERC: 1 known harmless warning. DRC: 0 unconnected, 0 shorts, 0 dangling; left: 5 thermal relief, 4 silkscreen and 199
+  text field messages.
+- Budget: about EUR 1,513, or EUR 76 per node (was 1,636 and 82), because the shields are already there.
+- **AP63203 (U4) has only 6 pieces left at JLCPCB**; 20 are needed. Check again before ordering.
+- Open: load test of BAT+ at 1.6 A or more; boost converter and changeover on the prototype.
+
 ## 2026-12-27 to 2026-12-28: from specification to v4.5
 
 Goal: turn the old ceiling node into one new design for about 20 rooms, ready to order at JLCPCB. Nothing has been
@@ -54,8 +67,7 @@ built or measured yet; all checks are on paper (datasheets, ERC, DRC).
 
 ### 6. Open
 
-- Measure the real PIR module, siren and UPS module; check whether 5V- and UPS- are connected in the UPS module.
-- Measure the charge current of the UPS module: 2 A is too much for the resettable fuses.
+- Measure the real PIR module and siren. (UPS module: done, see 2026-12-29.)
 - Check part rotation in the JLCPCB viewer, especially the IR LEDs.
 - Order prototypes first; test WiFi range, USB, and interference from and to the amateur radio station.
 - Design the 3D-printed holder (clicks into the siren openings, possibly with a waveguide for the siren).

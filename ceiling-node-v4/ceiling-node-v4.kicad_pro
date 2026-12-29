@@ -541,6 +541,14 @@
       {
         "netclass": "Mid",
         "pattern": "Net-(U15-Vcc)"
+      },
+      {
+        "netclass": "V12",
+        "pattern": "VBAT"
+      },
+      {
+        "netclass": "V1",
+        "pattern": "Net-(D24-A)"
       }
     ]
   },

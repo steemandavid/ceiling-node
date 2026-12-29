@@ -26,13 +26,13 @@ Voorraad en stuksprijs (USD, kleinste afname) uit de JLCPCB-catalogus op 27/12/2
 | Spanningsbewaker | TLV431ASN1T1G (onsemi, 16 V) | C127592 | 10797 | 0,18 | niet de TI-versie: die verdraagt maar 6 V |
 | 5 V uit in spaarstand | TPS22918DBVR | C131941 | 14540 | 0,34 | |
 | Klemmen 3,5 mm | KF350-3.5-2P | C474892 | 20324 | 0,12 | |
-| Klemmen 3,5 mm (UPS, PIR) | KF350-3.5-3P | C474893 | 10083 | | |
+| Klemmen 3,5 mm (accu, PIR) | KF350-3.5-3P | C474893 | 10083 | | |
 
-Zelf te monteren: HC-SR501 (in huis), sirene (rond, 52 mm, 48 mm hoog), UPS-module met 18650.
+Zelf te monteren: HC-SR501 (in huis), sirene (rond, 52 mm, 48 mm hoog), 18650-shield (5 V-versie, in huis) met beschermde 18650.
 Voeding: waarschijnlijk 13,8 V; elco's op de ingang 25 V.
 Aantal: ca 20 nodes.
 Volledige lijst met alle kleine onderdelen: ceiling-node-v4/ceiling-node-v4-bom.csv.
-Na meting van de laadstroom van de UPS-module: zekeringen F1-F3 (1,1 A per stuk) en regelaar U2 (max. 2 A) nakijken.
+Laadstroom van het shield gemeten: 0,5 A bij 5 V. Ruim binnen de zekeringen F1-F3 (1,1 A per stuk) en regelaar U2 (max. 2 A).
 
 ## HC-SR501: maatregelen tegen valse meldingen
 - Voeding 5 V (module aanvaardt 4,5-20 V, eigen 3,3V-regelaar), van de 5 V die ook in spaarstand aan blijft.
@@ -85,6 +85,20 @@ Print: wit soldeermasker, zwarte opdruk. J10 (uitbreiding) blijft onbestukt.
 - USB-connector van onderaan naar linksboven, bij de ESP32. Microfoon van linksboven naar rechtsonder de CO2-sensor.
 
 - Eén bestelling van 20 gelijke printen bij JLCPCB, zonder SCD40 (U11, "do not populate" in schema en print). Die wordt op 6 nodes zelf gesoldeerd (hete lucht of kookplaat). Reden: laadkosten van $1,53 per soort onderdeel en opstartkosten gelden per bestelling.
+
+## Gewijzigd in v4.6 (29/12/2026)
+
+Omvormer van de accu (3,0 tot 4,2 V) naar 11,65 V, omdat het 18650-shield enkel 5 V levert.
+
+| Functie | Onderdeel | LCSC | Nieuw type? |
+|---|---|---|---|
+| U17, omvormer | MT3608 | C84817 | ja, $0,05, voorraad 127000 |
+| L6, spoel 4,7 uH 3,3 A | SWPA6045S4R7MT | C78804 | nee (ook L1, L2) |
+| D24, diode | SS34 | C8678 | nee (ook D2, D3) |
+| C88 tot C92, 22 uF 25 V | 0805 | C45783 | nee |
+| C93, 100 nF; R50 100k, R51 5k1, R52 330 | 0603 | | nee |
+
+- **AP63203 (U4, 3,3 V) bij JLCPCB: nog 6 stuks op 29/12/2026, nodig: 20.** Vóór de bestelling opnieuw nakijken. Zelfde familie en ruim op voorraad: AP63200WU-7 (C2071868, 13202 stuks), maar die is regelbaar en werkt op 500 kHz: vraagt twee weerstanden en een grotere spoel.
 
 ## Processormodule
 

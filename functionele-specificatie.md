@@ -39,11 +39,11 @@ Status: 27/12/2026. Eén ontwerp voor alle kamers (ca 20 nodes). Uitgewerkt in h
 - Bluetooth-proxy voor aanwezigheid: conflicteert met spraak volgens ESPHome. Enkel software, later te beslissen.
 - Geen aparte statusled; RGB geeft de status.
 - Zoemer: MLT-8530, passief, voor piepjes en RTTTL.
-- Voeding 12 V DC, noodvoeding met UPS-module (12V-versie), rookmelder met potentiaalvrij NO/NC-contact.
+- Voeding 12 V DC, noodvoeding met 18650-shield (5 V-versie, enkel als lader en houder) en omvormer op de print (sinds v4.6), rookmelder met potentiaalvrij NO/NC-contact.
 
 ## Montage
 - De node dekt een bestaand plafondgat af: diameter 70 mm, diepte ca 20 cm, in betonnen vloerplaat, bovenaan dicht (geen luchtstroom) (nu analoge bewegingsmelders).
-- In het gat, van onder naar boven: print met PIR, sirene (rond, 52 mm, 48 mm hoog), UPS-module met 18650.
+- In het gat, van onder naar boven: print met PIR, sirene (rond, 52 mm, 48 mm hoog), 18650-shield rechtop (99,4 x 29 x 23,8 mm).
 - Print heeft uitsparingen om het geluid van de sirene door te laten. Klimaatsensoren weg van die openingen.
 - Achterkant van de print: geen onderdelen buiten de cirkel van 70 mm (praktisch 66 mm) (rand rust op het plafond).
 - Bekabeling: CAT5e UTP. De aanwezige 230V-kabel (3G1,5) wordt niet gebruikt en moet veilig afgewerkt worden.
@@ -71,3 +71,10 @@ Status: 27/12/2026. Eén ontwerp voor alle kamers (ca 20 nodes). Uitgewerkt in h
 - Geen schroefgaten: een nog te ontwerpen 3D-geprinte houder draagt sirene en UPS-module en klikt in de openingen van de print.
 - JLCPCB bestukt enkel de voorkant; klemmen, C1 en C4 worden zelf gesoldeerd. Sinds v4.5 ook de SCD40 (6 nodes).
 - Idee voor de houder: een geluidsgeleider (waveguide) die het geluid van de sirene naar de twee openingen in de print leidt.
+
+## Aanvulling v4.6 (29/12/2026)
+
+- Accu: Keeppower 18650, 2600 mAh, met ingebouwde beveiliging, in een "18650 Battery Shield V3" (5 V-versie, 20 stuks in huis).
+- De print maakt zelf 11,65 V uit de accu (U17, MT3608). De 5 V- en 3 V-uitgang van het shield blijven ongebruikt: schakelaar op OFF.
+- Aansluiting: J3 (5V+ en 5V-) naar de micro-USB-ingang van het shield; J9 (BAT+ en BAT-) naar de accu. J9 heeft BAT- in het midden en BAT+ aan beide kanten.
+- Load-sharing-mod van het shield is niet nodig: met netspanning voedt de accu niets, op het eigen verbruik van de omvormer na.

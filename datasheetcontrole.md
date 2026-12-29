@@ -1,4 +1,4 @@
-# Controle datasheets en footprints, ceiling-node v4.5 (28/12/2026)
+# Controle datasheets en footprints, ceiling-node v4.6 (29/12/2026)
 
 Alles is op papier gecontroleerd (datasheet, footprint, ERC, DRC). Er is nog niets gebouwd of gemeten.
 
@@ -11,7 +11,7 @@ Alles is op papier gecontroleerd (datasheet, footprint, ERC, DRC). Er is nog nie
 | Versterker MAX98357A (U13) | Aan/uit-pin mag niet boven zijn eigen voeding komen, en die gaat uit in spaarstand | 10k in serie (R18) |
 | IR-zender TSAL6400 | Bundel van maar ±25°, recht naar de vloer | 6 brede leds (±60°) verspreid over de rand; sinds v4.5 XL-2835IR-T202, ca. 95 mA per reeks |
 | Lichtsensor LTR-303 (U10) | Datasheet vraagt 1 µF | C31 = 1 µF |
-| UPS en PIR | JST-stekkers | Schroefklemmen J3 (2P), J9 (3P), J8 (3P) |
+| Accu en PIR | JST-stekkers | Schroefklemmen J3 (2P), J9 (3P), J8 (3P) |
 | Klemmen KF350 | KiCad-footprint was van een ander merk | Eigen footprints volgens de Kefa-tekening |
 
 ## Per onderdeel
@@ -59,7 +59,7 @@ Footprints: van elk type zijn padnummers, afmetingen en polariteit naast de data
 ## Spoorbreedte
 
 - Doel: 1,5 mm voor ingang en 12 V, 1,0 mm voor 5 V en 3,3 V, 0,5 mm voor leds, luidspreker en andere middelgrote stromen.
-- Aandeel op volle breedte: ingang 85 %, 12 V 77 %, 5 V en 3,3 V 83 %, middelgrote stromen 97 %. De rest is smaller bij de aansluitingen en op krappe doorgangen, meestal 0,6 mm of meer.
+- Aandeel op volle breedte: ingang 84 %, 12 V en accu 76 %, 5 V en 3,3 V 83 %, middelgrote stromen 97 %. De rest is smaller bij de aansluitingen en op krappe doorgangen, meestal 0,6 mm of meer.
 - Smaller dan 0,6 mm: 5 V 0,3 mm, geschakelde 5 V 1,0 mm (samen over de hele print). 3,3 V: 23 mm, bewust dun naar het sensoreiland (warmte).
 
 ## Eindcontrole
@@ -67,9 +67,30 @@ Footprints: van elk type zijn padnummers, afmetingen en polariteit naast de data
 - ERC: 0 fouten, 1 onschuldige waarschuwing (thermisch vlak van U13).
 - DRC: 0 open verbindingen, 0 kortsluitingen, 0 afstandsfouten, 0 losse sporen of via's. De netten komen overeen met het schema; de 199 pariteitsmeldingen gaan enkel over tekstvelden (Description, Datasheet).
 - Laag 2 is een massavlak zonder sporen.
-- Schakelsporen van de drie omvormers: 2,8 tot 4,5 mm, enkel op de bovenlaag.
-- Resterende meldingen: 4 massa-aansluitingen met minder koperbruggen (J9, C68, J10 op twee lagen; allemaal verbonden), opdruk van U9 op een soldeervlak en USB-opdruk aan de rand.
+- Schakelsporen van de drie verlagende omvormers: 2,8 tot 4,5 mm; van de accu-omvormer: ongeveer 7 mm, enkel op de bovenlaag.
+- Resterende meldingen: 5 massa-aansluitingen met minder koperbruggen (J9 en J10 op twee lagen, C68; allemaal verbonden), opdruk van U9 en D22 op een soldeervlak en USB-opdruk aan de rand.
 - Nog niet nagekeken: draairichting van de onderdelen in de plaatsingsviewer van JLCPCB.
+
+## Accu-omvormer (v4.6)
+
+| Punt | Datasheet MT3608 | Ontwerp |
+|---|---|---|
+| Ingang | 2 tot 24 V | 3,0 tot 4,2 V |
+| Stroomlimiet schakelaar | typ. 4 A | accustroom ca. 1,4 A bij volle belasting, ca. 1,8 A bij een bijna lege accu (berekend, 85 % rendement) |
+| Uitgang | 0,6 V x (1 + R1/R2) | 100k / (5k1 + 330) = 11,65 V, ca. 11,3 tot 12,0 V met toleranties |
+| Spoel | 4,7 tot 22 uH | 4,7 uH, 3,3 A |
+| Condensatoren | 22 uF in en uit | 2x 22 uF in, 3x 22 uF uit (ze verliezen waarde bij 12 V) |
+| Rust | max. 0,2 mA, schakelend max. 2,2 mA | ver onder de grens van 60 mA voor het laden met een TP4056 |
+
+- Geschatte belasting op accu: sirene 200 mA + noodlicht 95 mA + ESP32 en sensoren ca. 90 mA = 385 mA bij 12 V (4,6 W).
+- 11,65 V ligt onder de netspanning, zodat de accu normaal niet bijspringt bij spanningsval over de kabel.
+- De MT3608 stopt pas onder 2 V. Diepontlading wordt voorkomen door de beveiliging in de accu en op het shield.
+
+Gemeten aan het shield (29/12/2026): 5 V-uitgang 4,96 tot 5,06 V onbelast; 720 mA in ca. 6,4 ohm bij 1,14 A uit de accu, 75 min zonder merkbare opwarming; 0,348 mA in rust met de schakelaar aan; laadstroom 0,5 A; alle massa's doorverbonden; 99,4 x 29 x 23,8 mm met accu.
+
+## Sirene
+
+Zelfde type als in de ESP32 launch controller: daar rechtstreeks op 9,0 tot 12,6 V, minder dan 200 mA continu, MOSFET in de min-leiding. Continu aansturen: bij pulsen van 500 ms klinkt ze stiller. Niet getest boven 12,6 V, en niet 15 minuten aan een stuk.
 
 ## USB
 
@@ -86,7 +107,8 @@ Footprints: van elk type zijn padnummers, afmetingen en polariteit naast de data
 
 - Storingstest: node laten werken terwijl er op elke band gezonden wordt, en luisteren of de node zelf stoort.
 
-- UPS-module: afmetingen, laadstroom, en of 5V- en UPS- doorverbonden zijn.
+- 18650-shield: BAT+ belasten met ongeveer 1,6 A of meer, om te zien of de beveiliging te vroeg ingrijpt.
+- Omvormer U17 op het prototype: spanning, warmte en rimpel bij volle belasting, en of de 12 V niet wegvalt bij het omschakelen.
 - De antenne zit 1,6 mm van het beton: wifibereik testen met het prototype.
 - HC-SR501 en sirene: maten van de echte exemplaren nameten voor de bestelling.
-- 3D-geprinte houder voor print, PIR-module, sirene en UPS-module.
+- 3D-geprinte houder voor print, PIR-module, sirene en 18650-shield.
