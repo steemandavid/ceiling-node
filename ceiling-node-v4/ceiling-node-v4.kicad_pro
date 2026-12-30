@@ -549,6 +549,14 @@
       {
         "netclass": "V1",
         "pattern": "Net-(D24-A)"
+      },
+      {
+        "netclass": "V12",
+        "pattern": "ACCU_PLUS"
+      },
+      {
+        "netclass": "V12",
+        "pattern": "ACCU_MIN"
       }
     ]
   },

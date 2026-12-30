@@ -49,8 +49,13 @@ own=[derive('Reference_Voltage','TL431DBZ','TLV431xSN1',{'1':('2','K'),'2':('1',
  derive('Power_Management','TPS22917DBV','TPS22918DBV',desc='5.5V 2A load switch, active high',ds='https://www.ti.com/lit/ds/symlink/tps22918.pdf'),
  derive('Sensor_Pressure','BMP280','SPA06-003',{'3':('3','SDA'),'4':('4','SCL')},desc='Pressure sensor, I2C 0x77 (SDO high)',ds='https://www.lcsc.com/product-detail/C30589048.html'),
  derive('Sensor_Audio','ICS-43434','MP34DT05-A',{'5':('1','VDD'),'2':('2','LR'),'3':('5','GND'),'4':('3','CLK'),'6':('4','DOUT')},fp=N+':MP34DT05-A',desc='PDM MEMS microphone, top port, 3x4x1mm',ds='https://www.st.com/resource/en/datasheet/mp34dt05-a.pdf'),
- derive('Device','Buzzer','MLT-8530',fp=N+':MLT-8530',desc='Passive magnetic buzzer 3.6V 16ohm 2.7kHz',ds='https://www.lcsc.com/product-detail/C94599.html')]
+ derive('Device','Buzzer','MLT-8530',fp=N+':MLT-8530',desc='Passive magnetic buzzer 3.6V 16ohm 2.7kHz',ds='https://www.lcsc.com/product-detail/C94599.html'),
+ derive('Power_Supervisor','TCM809','TLV803S',fp='Package_TO_SOT_SMD:SOT-23',desc='Voltage supervisor 2.93V, open-drain RESET, active low, 200ms',ds='https://www.ti.com/lit/ds/symlink/tlv803.pdf')]
 for _s in own:
+    if _s[1]=='TLV803S':
+        for u in allk(_s,'symbol'):
+            for p in allk(u,'pin'):
+                if get(p,'number')[1]=='2': p[1]='open_collector'
     if _s[1]=='MP34DT05-A':
         for u in allk(_s,'symbol'):
             for p in list(allk(u,'pin')):
@@ -120,16 +125,16 @@ CAT={'100':('R',R6,'C22775'),'330':('R',R6,'C23138'),'1k':('R',R6,'C21190'),'4k7
 '100u/35V':('C_Polarized',N+':CP_Elec_6.3x7.7_HandSolder','C970686'),
 '10uH':('L','Inductor_SMD:L_Sunlord_SWPA6045S','C79272'),'100u/10V':('C_Polarized','Capacitor_Tantalum_SMD:CP_EIA-6032-28_Kemet-C','C8649'),
 '4u7H':('L','Inductor_SMD:L_Sunlord_SWPA6045S','C78804'),'3u9H':('L','Inductor_SMD:L_Sunlord_SWPA4030S','C96899'),
-'PTC':('Polyfuse','Fuse:Fuse_1812_4532Metric','C20999'),'600R':('FerriteBead_Small','Inductor_SMD:L_0805_2012Metric','C1017'),'220R 2A':('FerriteBead_Small','Inductor_SMD:L_0805_2012Metric','C85840'),
+'PTC':('Polyfuse','Fuse:Fuse_1812_4532Metric','C20999'),'3AT':('Fuse','Fuse:Fuse_1206_3216Metric','C41342'),'600R':('FerriteBead_Small','Inductor_SMD:L_0805_2012Metric','C1017'),'220R 2A':('FerriteBead_Small','Inductor_SMD:L_0805_2012Metric','C85840'),
 'SS34':('D_Schottky','Diode_SMD:D_SMA','C8678'),'SS14':('D_Schottky','Diode_SMD:D_SMA','C2480'),'SMBJ15CA':('D_TVS','Diode_SMD:D_SMB','C78809'),'ESD5V':('D_TVS','Diode_SMD:D_SOD-323','C19224'),'GROEN':('LED','LED_SMD:LED_0805_2012Metric','C84260'),
 'XL-2835UWC-05':('LED','LED_SMD:LED_PLCC_2835','C2843881'),'XL-2835IR-T202':('LED',N+':LED_2835_IR','C5221243'),'100/1206':('R',R12,'C17901')}
-SHOW={'4u7H':'4.7uH 3.3A','3u9H':'3.9uH 2.1A','6R8':'6.8','2R2':'2.2 (1206)','10uH':'10uH 2.45A','PTC':'PTC 1,1A','ESD5V':'ESD 5V','GROEN':'groen 0805','82/1206':'82 (1206)','100/1206':'100 (1206)','600R':'600R@100MHz','220R 2A':'220R@100MHz'}
+SHOW={'4u7H':'4.7uH 3.3A','3u9H':'3.9uH 2.1A','6R8':'6.8','2R2':'2.2 (1206)','10uH':'10uH 2.45A','PTC':'PTC 1,1A','3AT':'3A traag','ESD5V':'ESD 5V','GROEN':'groen 0805','82/1206':'82 (1206)','100/1206':'100 (1206)','600R':'600R@100MHz','220R 2A':'220R@100MHz'}
 rn={}
 ex={'R':38,'C':49,'D':14,'L':3,'FB':2,'F':1}; EX=[False]
 def auto(p):
     d=ex if EX[0] else rn
     d[p]=d.get(p,0)+1; return p+str(d[p])
-PRE={'R':'R','C':'C','C_Polarized':'C','L':'L','Polyfuse':'F','FerriteBead_Small':'FB','D_Schottky':'D','D_TVS':'D','LED':'D'}
+PRE={'R':'R','C':'C','C_Polarized':'C','L':'L','Polyfuse':'F','Fuse':'F','FerriteBead_Small':'FB','D_Schottky':'D','D_TVS':'D','LED':'D'}
 DIO=('D_Schottky','D_TVS','LED')
 def two(v): return CAT[v]
 def V(v,x,y,kup=True,dnp=False,side='r'):
@@ -228,8 +233,8 @@ FET('P','Q2',84,18,'x'); W((85,16),(85,14)); W((85,20),(91,20),(91,18),(94,18));
 FET('P','Q1',96,18,'x'); W((97,16),(97,14)); W((97,20),(97,24),(98,24)); L('UPS_12V',98,24,'r','input')
 CG('100u/35V',104,14) ; P('+12V',106,14); FLAG(101,14)
 J2('J3','SHIELD 5V',121.5,16,rp=(121.5,13.7),vp=(121.5,14.5)); J2('J9','SHIELD ACCU',121.5,19,rp=(121.5,21.6),vp=(121.5,22.4))
-W((119.5,16),(114,16)); P('+5V_UPS',114,16); W((119.5,17),(117,17),(117,22)); W((119.5,19),(117,19)); P('GND',117,22); EX[0]=True; H('220R 2A',70,30,below=False); EX[0]=False; L('UPS_ACCU',73,30); L('UPS_12V',70,30,'l','output')
-W((119.5,20),(112,20),(112,21)); L('VBAT',112,20,'l','output'); V('100k',112,21); V('100k',112,24); P('GND',112,27); W((112,24),(107,24)) ; L('ADC_BAT',107,24,'l','output') if False else None
+W((119.5,16),(114,16)); P('+5V_UPS',114,16); W((119.5,17),(118,17)); P('GND',118,17); L('ACCU_MIN',119.5,19,'l'); L('ACCU_PLUS',119.5,20,'l'); EX[0]=True; H('220R 2A',70,30,below=False); EX[0]=False; L('UPS_ACCU',73,30); L('UPS_12V',70,30,'l','output')
+W((112,20),(112,21)); L('VBAT',112,20,'l','output'); V('100k',112,21); V('100k',112,24); P('GND',112,27); W((112,24),(107,24)) ; L('ADC_BAT',107,24,'l','output') if False else None
 wires.pop(); W((112,24),(116,24)); CG('100n',116,24); W((116,24),(118,24)); L('ADC_BAT',118,24,'r','output')
 T('Netspanning boven 9,7 V: U1 geleidt, Q2 zet Q1 dicht, de accu wordt niet belast.\nValt ze weg: Q1 gaat open; tot dan loopt de stroom al via zijn interne diode.',80,28.3)
 T('Aansluitblok 18650-shield:  J3: 1=5V+ (laden)  2=GND    J9: 1=GND  2=BAT+',77,8.6)
@@ -389,7 +394,16 @@ W((242,79),(251,79),(251,80)); L('UPS_OUT',242,79,'l','input'); V('100k',246,79,
 EX[0]=True; ex['R']=54
 P('+3V3',238.5,83); V('10k',238.5,83,side='l'); W((236,86),(243,86)); L('BAT_EN',236,86,'l','input'); V('100k',246,79,side='l'); V('22k',241,86,side='r'); P('GND',241,89); EX[0]=False
 W((246,82),(248,82)); W((246,82),(246,84)); FET('P','Q13',250,82,'x'); FET('N','Q14',245,86); P('GND',246,88); W((251,84),(254,84)); L('UPS_ACCU',254,84,'r','output')
-T('Accu leeg: de ESP32 trekt BAT_EN laag (GPIO10, open drain).\nU17 stopt en Q13 opent. Zonder 3,3 V blijft BAT_EN laag, dus de\naccu blijft los tot er weer netspanning of USB is. Bij een herstart\nvan de ESP32 houdt R55 de accu ingeschakeld.',231.8,91.3)
+T('Accu leeg: de ESP32 trekt BAT_EN laag (GPIO10, open drain).\nU17 stopt en Q13 opent. Zakt de 3,3 V onder 2,93 V, dan houdt\nU18 (blok 18) BAT_EN laag tot er weer netspanning of USB is.\nBij een herstart van de ESP32 houdt R55 de accu ingeschakeld.',231.8,91.3)
+# ================= 18 accubeveiliging
+BOX(231,99,266,140,'18. Accu: zekering, ompoling, vergrendeling'); EX[0]=True
+L('ACCU_PLUS',237,105,'l'); W((237,105),(239,105)); H('3AT',239,105); W((242,105),(252,105)); L('VBAT',252,105,'r','output'); V('10k',246,105); W((246,108),(246,110))
+S('Transistor_FET','AO3400A','Q15','AO3400A',246,112,rot=270,fp='Package_TO_SOT_SMD:SOT-23',lcsc='C20917',mpn='AO3400A',rp=(246,114.3),vp=(246,115.1),just='center')
+P('GND',244,113); W((248,113),(250,113)); L('ACCU_MIN',250,113,'r')
+T('Q15 geleidt enkel als de accu juist aangesloten is.\nOmgekeerd: gate op 0 V, interne diode spert.\nF4 beschermt tegen een fout op de print.',232,117.5)
+P('+3V3',245,124); P('GND',245,132); L('BAT_EN',249,128,'r','output'); S(PL,'TLV803S','U18','TLV803S (2,93 V)',246,128,lcsc='C132016',mpn='TLV803SDBZR',fp='Package_TO_SOT_SMD:SOT-23',rp=(248.4,130.2),vp=(248.4,131)); CG('100n',238,125); P('+3V3',238,125)
+T('U18 trekt BAT_EN laag zodra de 3,3 V onder 2,93 V zakt, en\nnog 200 ms nadat ze terug is. De ESP32 laat zijn pin pas los\nrond 2,44 V: de accu kan dan niet meer vanzelf inschakelen.',232,133.8)
+EX[0]=False
 # ----- junctions
 def on(p,w):
     (ax,ay),(bx,by)=w
@@ -401,7 +415,7 @@ for p in sorted(cand):
     if c>=3: body.append(['junction',['at',g(p[0]),g(p[1])],['diameter','0'],['color','0','0','0','0'],U()])
 for a,b in wires: body.append(['wire',['pts',['xy',g(a[0]),g(a[1])],['xy',g(b[0]),g(b[1])]],['stroke',['width','0'],['type','default']],U()])
 sch=['kicad_sch',['version','20260306'],['generator',Q('eeschema')],['generator_version',Q('10.0')],['uuid',root],['paper',Q('User'),'690','420'],
- ['title_block',['title',Q('Ceiling node v4')],['date',Q('2026-12-29')],['rev',Q('4.7')],['comment','1',Q('ESP32-S3, 13,8 V, UPS met 18650, assemblage door JLCPCB')]],libs]+body+[['sheet_instances',['path',Q('/'),['page',Q('1')]]],['embedded_fonts','no']]
+ ['title_block',['title',Q('Ceiling node v4')],['date',Q('2026-12-30')],['rev',Q('4.8')],['comment','1',Q('ESP32-S3, 13,8 V, UPS met 18650, assemblage door JLCPCB')]],libs]+body+[['sheet_instances',['path',Q('/'),['page',Q('1')]]],['embedded_fonts','no']]
 open(f'{O}/{N}.kicad_sch','w').write(dump(sch)+'\n')
 for s in own: 
     pass

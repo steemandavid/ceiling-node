@@ -1,4 +1,4 @@
-# Controle datasheets en footprints, ceiling-node v4.7 (30/12/2026)
+# Controle datasheets en footprints, ceiling-node v4.8 (30/12/2026)
 
 Alles is op papier gecontroleerd (datasheet, footprint, ERC, DRC). Er is nog niets gebouwd of gemeten.
 
@@ -60,16 +60,16 @@ Footprints: van elk type zijn padnummers, afmetingen en polariteit naast de data
 ## Spoorbreedte
 
 - Doel: 1,5 mm voor ingang en 12 V, 1,0 mm voor 5 V en 3,3 V, 0,5 mm voor leds, luidspreker en andere middelgrote stromen.
-- Aandeel op volle breedte: ingang 85 %, 12 V en accu 76 %, 5 V en 3,3 V 80 %, middelgrote stromen 97 %. De rest is smaller bij de aansluitingen en op krappe doorgangen, meestal 0,6 mm of meer.
-- Smaller dan 0,6 mm: 5 V 0,3 mm, geschakelde 5 V 1,0 mm (samen over de hele print). 3,3 V: 23 mm, bewust dun naar het sensoreiland (warmte).
+- Aandeel op volle breedte: ingang 86 %, 12 V en accu 74 %, 5 V en 3,3 V 82 %, middelgrote stromen 97 %. De rest is smaller bij de aansluitingen en op krappe doorgangen, meestal 0,6 mm of meer.
+- Smaller dan 0,6 mm: 5 V 3 mm, geschakelde 5 V 4 mm, accucircuit 7 mm (samen over de hele print). 3,3 V: 25 mm, bewust dun naar het sensoreiland (warmte).
 
 ## Eindcontrole
 
 - ERC: 0 fouten, 1 onschuldige waarschuwing (thermisch vlak van U13).
 - DRC: 0 open verbindingen, 0 kortsluitingen, 0 afstandsfouten, 0 losse sporen of via's. De netten komen overeen met het schema; de 199 pariteitsmeldingen gaan enkel over tekstvelden (Description, Datasheet).
 - Laag 2 is een massavlak zonder sporen.
-- Schakelsporen van de drie verlagende omvormers: 3,1 tot 4,6 mm; van de accu-omvormer: ongeveer 7 mm, enkel op de bovenlaag.
-- Resterende meldingen: 6 massa-aansluitingen met minder koperbruggen (allemaal verbonden), 3 overlappende vrije zones van klemmen die bewust tegen elkaar staan (J3/J9, J7/J8, J1/J8), opdruk van U9 en D22 op een soldeervlak en USB-opdruk aan de rand.
+- Schakelsporen van de drie verlagende omvormers: 3,0 tot 4,5 mm; van de accu-omvormer: ongeveer 7 mm, enkel op de bovenlaag.
+- Resterende meldingen: 8 massa-aansluitingen met minder koperbruggen (allemaal verbonden), 3 overlappende vrije zones van klemmen die bewust tegen elkaar staan (J3/J9, J7/J8, J1/J8), opdruk van U9 en D22 op een soldeervlak en USB-opdruk aan de rand.
 - Nog niet nagekeken: draairichting van de onderdelen in de plaatsingsviewer van JLCPCB.
 
 ## Accu-omvormer (v4.6)
@@ -87,13 +87,29 @@ Footprints: van elk type zijn padnummers, afmetingen en polariteit naast de data
 - 11,65 V ligt onder de netspanning, zodat de accu normaal niet bijspringt bij spanningsval over de kabel.
 - De MT3608 stopt pas onder 2 V. Sinds v4.7 schakelt de node de accu zelf af rond 3,0 V; de beveiliging in de accu en op het shield blijft als reserve.
 
-### Afschakeling van een lege accu (v4.7)
+### Afschakeling van een lege accu (v4.8)
 
 - De ESP32 trekt BAT_EN (GPIO10, open drain) laag. U17 stopt en Q13 opent.
-- Zonder 3,3 V blijft BAT_EN laag, dus de accu blijft los tot er weer netspanning of USB is. **Een node met enkel een accu start daarom niet.**
-- Bij een herstart van de ESP32 houdt R55 de accu ingeschakeld: BAT_EN is dan 3,27 V x 22k / 32k = 2,25 V. Nodig: 1,5 V voor U17, hoogstens 1,45 V voor Q14.
+- **Fout in v4.7:** bij het wegzakken van de 3,3 V reset de ESP32 rond 2,44 V en laat hij de pin los. BAT_EN werd dan 2,44 V x 22k / 32k = 1,68 V, genoeg om Q14 (0,65 tot 1,45 V) en U17 (1,5 V) weer in te schakelen.
+- **Oplossing:** U18 (TLV803S) trekt BAT_EN zelf laag zodra de 3,3 V onder 2,93 V zakt (2,87 tot 2,99 V), dus voor de ESP32 loslaat. Zijn uitgang is geldig tot 1,1 V.
+- Onder 1,1 V is BAT_EN hoogstens 0,76 V. Zou de omvormer in een uiterste geval toch aanlopen, dan schakelt U18 hem boven 1,1 V meteen weer uit, minstens 120 ms lang.
+- De accu komt pas terug als de 3,3 V minstens 120 tot 280 ms aanwezig is, dus met netspanning of USB. **Een node met enkel een accu start daarom niet.**
+- Keerzijde: zakt de 3,3 V op accu langer dan ca. 10 us onder 2,93 V, dan gaat de node uit tot de netspanning terug is. De marge is 0,34 V bij 3,27 V (ca. 0,2 V met alle toleranties). Nameten bij wifi-pieken op het prototype.
+- Bij een herstart van de ESP32 zelf houdt R55 de accu ingeschakeld: BAT_EN is dan 3,27 V x 22k / 32k = 2,25 V. Nodig: 1,5 V voor U17, hoogstens 1,45 V voor Q14.
 - R57 houdt BAT_EN laag als er via de accumeting een kleine lekstroom in de uitgeschakelde 3,3 V loopt.
 - Na het afschakelen blijven over: R50 tot R52 (ca. 28 uA), de accumeting R8/R9 (ca. 15 uA), U17 in rust en het eigen verbruik van het shield (gemeten 0,348 mA met de schakelaar aan).
+
+### Zekering en ompoolbeveiliging van de accu (v4.8)
+
+| Onderdeel | Datasheet | Ontwerp |
+|---|---|---|
+| F4, 0468003.NRHF | 3 A, 32 V, 50 A afschakelvermogen; 19,5 mohm; 6 A: 1 tot 120 s; 9 A: 0,05 tot 1,5 s; continu hoogstens 75 % = 2,25 A | berekend 1,4 A, hoogstens ca. 1,8 A |
+| Q15, AO3400A in de min | gate +/-12 V, gespecificeerd vanaf 2,5 V; drempel hoogstens 1,45 V | gate op 3,0 tot 4,2 V via R58 |
+
+- Accuspoor van F4 tot U17: ca. 76 mohm (berekend; v4.7: 65). Met F4 erbij ca. 0,17 V verlies bij 1,8 A. De gemeten accuspanning ligt onder belasting dus iets te laag, en de node schakelt iets vroeger af.
+- Q15 zit in de min en niet in de plus: de min van het shield hangt ook via J3 aan de massa. Een omgekeerde accu zou anders via die weg kortsluiten, buiten elke zekering in de plus om.
+- Omgekeerd aangesloten: de gate van Q15 ligt op 0 V en zijn interne diode spert. Er loopt geen stroom.
+- **Niet beveiligd:** het hele blok omgekeerd aansluiten (5V+ en BAT+ verwisseld). Dan staat de 5 V van U2 rechtstreeks op de accu, buiten F4 en Q15 om, en grijpt enkel de beveiliging in de cel in. Meet na vóór het aansluiten.
 
 Gemeten aan het shield (29/12/2026): 5 V-uitgang 4,96 tot 5,06 V onbelast; 720 mA in ca. 6,4 ohm bij 1,14 A uit de accu, 75 min zonder merkbare opwarming; 0,348 mA in rust met de schakelaar aan; laadstroom 0,5 A; alle massa's doorverbonden; 99,4 x 29 x 23,8 mm met accu.
 
@@ -120,5 +136,5 @@ Zelfde type als in de ESP32 launch controller: daar rechtstreeks op 9,0 tot 12,6
 - Omvormer U17 op het prototype: spanning, warmte en rimpel bij volle belasting, en of de 12 V niet wegvalt bij het omschakelen.
 - De antenne zit 1,6 mm van het beton: wifibereik testen met het prototype.
 - Sirene: maten van het echte exemplaar nameten voor de bestelling. (HC-SR501: gemeten.)
-- Afschakeling bij een lege accu testen, en de accumeting vergelijken met een multimeter.
+- Afschakeling bij een lege accu testen (blijft de node uit?), en de accumeting vergelijken met een multimeter.
 - 3D-geprinte houder voor print, PIR-module, sirene en 18650-shield.

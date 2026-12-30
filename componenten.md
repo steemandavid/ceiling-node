@@ -116,3 +116,12 @@ De AP63203 was op 29/12/2026 bij JLCPCB terug op 1 stuk, met levertijden van 12 
 ## Processormodule
 
 ESP32-S3-WROOM-1-N16R8 blijft. De grootste uitvoering, WROOM-2-N32R16V (C42417293, $11,23, 373 stuks), zet GPIO47 en GPIO48 op 1,8 V. Daar hangen nu de versterker en de RGB-leds aan. De firmware gebruikt 19 % van de beschikbare programmaruimte.
+
+## Gewijzigd in v4.8 (30/12/2026)
+
+| Functie | Onderdeel | Nieuw type? |
+|---|---|---|
+| U18, bewaker van de 3,3 V (2,93 V, open drain) | TLV803SDBZR, TI (C132016) | ja, $0,20, voorraad 16147 |
+| F4, zekering van de accu | Littelfuse 0468003.NRHF, 3 A traag, 32 V, 1206 (C41342) | ja, $0,09, voorraad 14323 |
+| Q15, ompoolbeveiliging | AO3400A | nee |
+| R58 10k, C94 100 nF | 0603 | nee |

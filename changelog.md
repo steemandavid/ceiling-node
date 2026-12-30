@@ -1,5 +1,19 @@
 # Ceiling node: changelog
 
+## 2026-12-30: v4.8, latching cut-off, battery fuse, reverse polarity protection
+
+- **Design error in v4.7 fixed:** the low-battery cut-off probably did not stay off. The ESP32 releases GPIO10 when it
+  resets at about 2.44 V; BAT_EN was then still 1.68 V, enough to switch the battery on again. U18 (TLV803S, 2.93 V)
+  now holds BAT_EN low until the 3.3 V has been back for 120 to 280 ms. Calculated, not measured.
+- F4: 3 A slow-blow fuse in the battery positive. Q15 (AO3400A) and R58: reverse polarity protection in the battery
+  negative, because the shield ground is also connected through J3.
+- Not protected: the whole shield block connected the wrong way round (5V+ and BAT+ swapped).
+- New part types: TLV803SDBZR and Littelfuse 0468003.NRHF. J9 now has its own nets ACCU_PLUS and ACCU_MIN.
+- ERC: 1 known harmless warning. DRC: 0 unconnected, 0 shorts, 0 clearance, 0 dangling; left: 8 thermal relief, 3
+  intentional courtyard overlaps, 5 silkscreen, and text field messages.
+- Budget: prototype about EUR 421, series of 20 about EUR 1,620 (EUR 81 per node), 15 % contingency included.
+- Review package for an external engineer made from this version (not in the repo).
+
 ## 2026-12-30: v4.7, low-battery cut-off, shield connector, PIR header
 
 - U4 AP63203 (nearly sold out) replaced by AP63200 with R53 68k / R54 22k and L3 10 uH: 3.27 V.

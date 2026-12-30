@@ -1,4 +1,4 @@
-# Ceiling node v4.7: volledige configuratie, als startpunt.
+# Ceiling node v4.8: volledige configuratie, als startpunt.
 # Compileert, maar is nog niet op echte hardware getest.
 # CO2-sensor: voeg co2.yaml toe onder packages. Bluetooth-proxy: bluetooth-proxy.yaml.
 substitutions:
@@ -214,7 +214,7 @@ output:
   - {platform: ledc, id: pwm_status, pin: GPIO38, channel: 4, frequency: 1220Hz}
 
 switch:
-  # Hoog (losgelaten) = accu ingeschakeld. Laag = accu los, en dat blijft zo tot er weer netspanning of USB is.
+  # Hoog (losgelaten) = accu ingeschakeld. Laag = accu los. U18 houdt de accu daarna los tot er weer netspanning of USB is.
   - platform: gpio
     pin:
       number: GPIO10

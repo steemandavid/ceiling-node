@@ -86,3 +86,9 @@ Status: 27/12/2026. Eén ontwerp voor alle kamers (ca 20 nodes). Uitgewerkt in h
 - PIR: pinheader J8 recht tegenover de header van de module, met dezelfde volgorde (5V, OUT, GND): drie rechte draden.
 - Luidsprekerklem met + en -, zodat meerdere luidsprekers in fase aangesloten worden.
 - Eerst één prototype bestellen, de rest later.
+
+## Aanvulling v4.8 (30/12/2026)
+
+- Afschakeling van een lege accu vergrendelt nu met een aparte spanningsbewaker (U18), los van de ESP32.
+- Zekering in de accuplus (F4, 3 A traag, niet herstelbaar) en beveiliging tegen omgekeerd aansluiten van de accu (Q15).
+- Meldt een node een accuspanning van bijna 0 V terwijl de accu erin zit, dan is F4 gesprongen of de accu omgekeerd aangesloten.
