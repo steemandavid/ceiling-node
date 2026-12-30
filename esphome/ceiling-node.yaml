@@ -1,4 +1,4 @@
-# Ceiling node v4.8: volledige configuratie, als startpunt.
+# Ceiling node v4.9: volledige configuratie, als startpunt.
 # Compileert, maar is nog niet op echte hardware getest.
 # CO2-sensor: voeg co2.yaml toe onder packages. Bluetooth-proxy: bluetooth-proxy.yaml.
 substitutions:
@@ -14,7 +14,6 @@ esphome:
   on_boot:
     priority: -100
     then:
-      - switch.turn_on: voeding_5v_sw
       - delay: 3s
       - script.execute: status_bijwerken
 
@@ -96,6 +95,7 @@ sensor:
     address: 0x44
     temperature:
       name: Temperatuur
+      id: temperatuur
       filters:
         - offset: 0.0   # na meting op het prototype instellen
     humidity:
@@ -142,15 +142,23 @@ sensor:
     filters:
       - multiply: 2.0        # 100k / 100k
     on_value:
-      # Accu leeg: drie metingen na elkaar onder 3,0 V. Bij brand blijft de accu ingeschakeld.
+      # Accu leeg: drie metingen na elkaar onder 3,0 V. Dit geldt ook met netspanning: hangt de ingang tussen
+      # 9 en ca. 11 V, dan levert de accu mee zonder dat de node op accu lijkt te werken.
+      # Bij brand blijft de accu ingeschakeld. Boven 3,6 V komt ze terug.
       - lambda: |-
-          bool leeg = id(op_accu) && x < 3.0f && !id(rook).state && !id(brand_extern);
+          bool leeg = x < 3.0f && id(accu_aan).state && !id(rook).state && !id(brand_extern);
           id(accu_leeg_teller) = leeg ? id(accu_leeg_teller) + 1 : 0;
       - if:
           condition:
             lambda: "return id(accu_leeg_teller) == 3;"
           then:
             - script.execute: accu_los
+      - if:
+          condition:
+            lambda: "return !id(accu_aan).state && (x > 3.6f || id(rook).state || id(brand_extern));"
+          then:
+            - switch.turn_on: accu_aan
+      - script.execute: laden_bijwerken
   - platform: wifi_signal
     name: Wifi-signaal
   - platform: internal_temperature
@@ -229,7 +237,7 @@ switch:
     restore_mode: ALWAYS_OFF
   - platform: gpio
     pin: GPIO16
-    id: voeding_5v_sw
+    id: lader                   # 5 V naar het accushield, zie laden_bijwerken. Uit zolang de node niet gestart is (R10).
     internal: true
     restore_mode: ALWAYS_OFF
   - platform: gpio
@@ -259,6 +267,14 @@ button:
     name: Stroomuitval bevestigen
     on_press:
       - globals.set: {id: uitval_bevestigd, value: "true"}
+  # Laadt 30 minuten, ook als de node geen accuspanning meet. Kijk EERST na of 5V+ en BAT+ niet verwisseld zijn.
+  - platform: template
+    name: Lege accu toch laden
+    entity_category: config
+    disabled_by_default: true
+    on_press:
+      - script.execute: toch_laden
+      - script.execute: laden_bijwerken
 
 rtttl:
   id: zoemer
@@ -413,8 +429,6 @@ script:
                   - switch.turn_on: sirene
                   - script.execute: sirene_stop
             - light.turn_on: noodlicht
-            - switch.turn_on: voeding_5v_sw
-            - delay: 20ms
             - light.turn_on: {id: rgb, effect: Brand, brightness: 100%}
           else:
             - if:                # brand net voorbij
@@ -439,8 +453,6 @@ script:
                       then:
                         - switch.turn_on: sirene
                   - light.turn_off: noodlicht
-                  - switch.turn_on: voeding_5v_sw
-                  - delay: 20ms
                   - light.turn_on: {id: rgb, effect: Inbraak, brightness: 100%}
                 else:
                   - if:
@@ -513,28 +525,43 @@ script:
                       condition:
                         lambda: "return id(op_accu) && !id(rook).state && !id(brand_extern) && !id(inbraak);"
                       then:
-                        - switch.turn_off: voeding_5v_sw
+                        - media_player.stop: speler
+                        - switch.turn_off: versterker
+                        - light.turn_off: rgb
             - delay: 1min
 
   - id: accu_los
     then:
-      - logger.log: {level: WARN, format: "Accu leeg, de node schakelt zichzelf uit"}
+      - logger.log: {level: WARN, format: "Accu leeg, wordt losgekoppeld"}
       - delay: 3s                # tijd om de laatste meting te versturen
       - if:
           condition:
-            lambda: "return id(op_accu) && !id(rook).state && !id(brand_extern);"
+            lambda: "return !id(rook).state && !id(brand_extern);"
           then:
-            - switch.turn_off: accu_aan
-            - delay: 5s          # hier komt de node enkel als er toch nog voeding is
-            - switch.turn_on: accu_aan
-            - globals.set: {id: accu_leeg_teller, value: "0"}
+            - switch.turn_off: accu_aan    # zonder netspanning of USB valt de node hier uit
+
+  # Laden mag enkel met netspanning, bij een normale accuspanning en een veilige temperatuur.
+  # Zijn 5V+ en BAT+ verwisseld, dan meet de node geen accuspanning en blijft de lader uit.
+  - id: laden_bijwerken
+    then:
+      - lambda: |-
+          static bool warm = false;
+          float v = id(spanning_accu).state, t = id(temperatuur).state;
+          if (!std::isnan(t)) warm = warm ? (t > 42.0f || t < 3.0f) : (t > 45.0f || t < 1.0f);
+          bool goed = v > 2.5f && v < 4.35f;
+          bool aan = !id(op_accu) && !warm && (goed || id(toch_laden).is_running());
+          if (aan != id(lader).state) { if (aan) id(lader).turn_on(); else id(lader).turn_off(); }
+
+  # Voor een accu waarvan de beveiliging is uitgevallen (0 V). Eerst de draden nakijken!
+  - id: toch_laden
+    mode: restart
+    then:
+      - delay: 30min
 
   - id: net_terug
     then:
-      - switch.turn_on: accu_aan
       - globals.set: {id: op_accu, value: "false"}
       - script.stop: net_weg
-      - switch.turn_on: voeding_5v_sw
       - lambda: "esp_wifi_set_ps(WIFI_PS_NONE);"
       - light.turn_off: noodlicht
       - rtttl.play: "terug:d=16,o=6,b=140:c"

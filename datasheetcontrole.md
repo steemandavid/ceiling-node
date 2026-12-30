@@ -1,4 +1,4 @@
-# Controle datasheets en footprints, ceiling-node v4.8 (30/12/2026)
+# Controle datasheets en footprints, ceiling-node v4.9 (30/12/2026)
 
 Alles is op papier gecontroleerd (datasheet, footprint, ERC, DRC). Er is nog niets gebouwd of gemeten.
 
@@ -8,7 +8,7 @@ Alles is op papier gecontroleerd (datasheet, footprint, ERC, DRC). Er is nog nie
 |---|---|---|
 | Microfoon (U12) | ICS-43434 heeft de opening onderaan en kan dus niet zonder gat op de voorkant | Vervangen door MP34DT05-A (opening bovenaan, PDM); 100k naar GND op de datalijn (R17) |
 | CO2-sensor SCD40 (U11) | Voeding mag max. 30 mV schommelen, piek ca. 205 mA | Eigen 3,3 V-regelaar AP2112K-3.3 (U16), ook voor de microfoon |
-| Versterker MAX98357A (U13) | Aan/uit-pin mag niet boven zijn eigen voeding komen, en die gaat uit in spaarstand | 10k in serie (R18) |
+| Versterker MAX98357A (U13) | Aan/uit-pin mag niet boven zijn eigen voeding komen, en die kan later opkomen | 10k in serie (R18) |
 | IR-zender TSAL6400 | Bundel van maar ±25°, recht naar de vloer | 6 brede leds (±60°) verspreid over de rand; sinds v4.5 XL-2835IR-T202, ca. 95 mA per reeks |
 | Lichtsensor LTR-303 (U10) | Datasheet vraagt 1 µF | C31 = 1 µF |
 | Accu en PIR | JST-stekkers | Schroefklemmen J3 en J9 (elk 2P) voor het shield, pinheader J8 voor de PIR (v4.7) |
@@ -29,13 +29,11 @@ Alles is op papier gecontroleerd (datasheet, footprint, ERC, DRC). Er is nog nie
 | Groene led NCD0805G1 (D15) | 20 mA, Vf 2,8 V typ. | ca. 6,5 mA uit 5 V | ok |
 | SS34 / SS14 | 40 V | 13,8 V | ok |
 | AO3407A / AO3400A | 30 V; AO3407A gate ±20 V | 13,8 V | ok |
-| TLV431ASN1 (onsemi) | 16 V, min. 80 µA | min. 140 µA | ok; de TI-versie (6 V) mag NIET |
-| TPS22918 | 5,5 V, 2 A | 5 V | ok |
 | AP2112K-3.3 | 6 V in, 600 mA | 5 V, piek ca. 205 mA | ok |
 | ESP32-S3-WROOM-1-N16R8 | 3,0 tot 3,6 V | 3,3 V; GPIO35-37 en opstartpinnen vrijgelaten | ok |
 | SHT40, SPA06-003, LTR-303 | tot 3,6 V | 3,3 V; adressen 0x44, 0x77, 0x29 (SCD40 0x62) | ok |
-| MAX98357A | 2,5 tot 5,5 V | 5 V | ok |
-| WS2812B-V6 | max. 5,3 V | 5 V, data via 74AHCT1G125 | ok |
+| MAX98357A | 2,5 tot 5,5 V; uit via SD_MODE: 0,6 uA typ., 2 uA max. | 5 V, blijft altijd aan; SD_MODE op GPIO47, laag bij het opstarten (R19) | ok |
+| WS2812B-V6 | max. 5,3 V; in rust hoogstens 1 uA | 5 V, blijft altijd aan; data via 74AHCT1G125 | ok |
 | XL-2835UWC (wit) | 150 mA | 95 mA | ok |
 | XL-2835IR-T202 (D9-D14) | 100 mA continu, 200 mA piek | ca. 95 mA, max. ca. 101 mA, enkel gepulst | ok; nooit continu aansturen. Kathode is het KLEINE soldeervlak, omgekeerd aan de witte 2835-leds: eigen footprint |
 | MLT-8530 | 2,5 tot 4,5 V | ca. 4,4 V blokgolf via 2,2 ohm | ok; zonder weerstand 5 V, buiten de grens |
@@ -55,13 +53,13 @@ Footprints: van elk type zijn padnummers, afmetingen en polariteit naast de data
 - Geen schroefgaten meer. De houder kan met haakjes in de uiteinden van de openingen klikken.
 - SHT40 (U8) en SPA06 (U9) staan op een eiland met freesgleuven van 1,5 mm rondom, zonder massavlak.
 - U13 heeft een eigen 3D-model; het model uit KiCad bestond niet.
-- 6 IR-leds op 0, 60, 120, 180, 240 en 300 graden. 26 testpads achteraan.
+- 6 IR-leds op 0, 60, 120, 180, 240 en 300 graden. 25 testpads achteraan.
 
 ## Spoorbreedte
 
 - Doel: 1,5 mm voor ingang en 12 V, 1,0 mm voor 5 V en 3,3 V, 0,5 mm voor leds, luidspreker en andere middelgrote stromen.
-- Aandeel op volle breedte: ingang 86 %, 12 V en accu 74 %, 5 V en 3,3 V 82 %, middelgrote stromen 97 %. De rest is smaller bij de aansluitingen en op krappe doorgangen, meestal 0,6 mm of meer.
-- Smaller dan 0,6 mm: 5 V 3 mm, geschakelde 5 V 4 mm, accucircuit 7 mm (samen over de hele print). 3,3 V: 25 mm, bewust dun naar het sensoreiland (warmte).
+- Aandeel op volle breedte: ingang 86 %, 12 V en accu 73 %, 5 V en 3,3 V 82 %, middelgrote stromen 97 %. De rest is smaller bij de aansluitingen en op krappe doorgangen, meestal 0,6 mm of meer.
+- Smaller dan 0,6 mm: 5 V 7 mm, accucircuit 7 mm (samen over de hele print). 3,3 V: 25 mm, bewust dun naar het sensoreiland (warmte).
 
 ## Eindcontrole
 
@@ -69,7 +67,7 @@ Footprints: van elk type zijn padnummers, afmetingen en polariteit naast de data
 - DRC: 0 open verbindingen, 0 kortsluitingen, 0 afstandsfouten, 0 losse sporen of via's. De netten komen overeen met het schema; de 199 pariteitsmeldingen gaan enkel over tekstvelden (Description, Datasheet).
 - Laag 2 is een massavlak zonder sporen.
 - Schakelsporen van de drie verlagende omvormers: 3,0 tot 4,5 mm; van de accu-omvormer: ongeveer 7 mm, enkel op de bovenlaag.
-- Resterende meldingen: 8 massa-aansluitingen met minder koperbruggen (allemaal verbonden), 3 overlappende vrije zones van klemmen die bewust tegen elkaar staan (J3/J9, J7/J8, J1/J8), opdruk van U9 en D22 op een soldeervlak en USB-opdruk aan de rand.
+- Resterende meldingen: 9 massa-aansluitingen met minder koperbruggen (allemaal verbonden), 3 overlappende vrije zones van klemmen die bewust tegen elkaar staan (J3/J9, J7/J8, J1/J8), opdruk van U9 en D22 op een soldeervlak en USB-opdruk aan de rand.
 - Nog niet nagekeken: draairichting van de onderdelen in de plaatsingsviewer van JLCPCB.
 
 ## Accu-omvormer (v4.6)
@@ -97,19 +95,36 @@ Footprints: van elk type zijn padnummers, afmetingen en polariteit naast de data
 - Keerzijde: zakt de 3,3 V op accu langer dan ca. 10 us onder 2,93 V, dan gaat de node uit tot de netspanning terug is. De marge is 0,34 V bij 3,27 V (ca. 0,2 V met alle toleranties). Nameten bij wifi-pieken op het prototype.
 - Bij een herstart van de ESP32 zelf houdt R55 de accu ingeschakeld: BAT_EN is dan 3,27 V x 22k / 32k = 2,25 V. Nodig: 1,5 V voor U17, hoogstens 1,45 V voor Q14.
 - R57 houdt BAT_EN laag als er via de accumeting een kleine lekstroom in de uitgeschakelde 3,3 V loopt.
+- Sinds v4.9 schakelt de node de accu ook af als er nog een zwakke netspanning is (9 tot ca. 11,5 V): dan levert de accu mee zonder dat de node op accu lijkt te werken. Boven 3,6 V komt de accu terug.
 - Na het afschakelen blijven over: R50 tot R52 (ca. 28 uA), de accumeting R8/R9 (ca. 15 uA), U17 in rust en het eigen verbruik van het shield (gemeten 0,348 mA met de schakelaar aan).
 
-### Zekering en ompoolbeveiliging van de accu (v4.8)
+### Zekering en ompoolbeveiliging van de accu (v4.9)
 
 | Onderdeel | Datasheet | Ontwerp |
 |---|---|---|
 | F4, 0468003.NRHF | 3 A, 32 V, 50 A afschakelvermogen; 19,5 mohm; 6 A: 1 tot 120 s; 9 A: 0,05 tot 1,5 s; continu hoogstens 75 % = 2,25 A | berekend 1,4 A, hoogstens ca. 1,8 A |
-| Q15, AO3400A in de min | gate +/-12 V, gespecificeerd vanaf 2,5 V; drempel hoogstens 1,45 V | gate op 3,0 tot 4,2 V via R58 |
+| Q15, AO3401A in de plus | gate +/-12 V; hoogstens 85 mohm bij 2,5 V, 60 bij 4,5 V; drempel hoogstens 1,3 V | gate via R58 aan massa, dus 3,0 tot 4,2 V |
 
-- Accuspoor van F4 tot U17: ca. 76 mohm (berekend; v4.7: 65). Met F4 erbij ca. 0,17 V verlies bij 1,8 A. De gemeten accuspanning ligt onder belasting dus iets te laag, en de node schakelt iets vroeger af.
-- Q15 zit in de min en niet in de plus: de min van het shield hangt ook via J3 aan de massa. Een omgekeerde accu zou anders via die weg kortsluiten, buiten elke zekering in de plus om.
-- Omgekeerd aangesloten: de gate van Q15 ligt op 0 V en zijn interne diode spert. Er loopt geen stroom.
-- **Niet beveiligd:** het hele blok omgekeerd aansluiten (5V+ en BAT+ verwisseld). Dan staat de 5 V van U2 rechtstreeks op de accu, buiten F4 en Q15 om, en grijpt enkel de beveiliging in de cel in. Meet na vóór het aansluiten.
+- **Waarom in de plus:** de massa van de laadingang (J3) en de min van de accu zijn op het shield doorverbonden (gemeten). In v4.8 zat Q15 in de min en liep de stroom er in normaal bedrijf via J3 omheen. Een los minpunt op J9 heeft dus geen zin.
+- J9 pin 1 is niet aangesloten. Het shield hangt aan drie draden: 5V+, GND en BAT+. De GND-draad voert ook de accustroom (tot ca. 1,8 A): soldeer hem aan de min van de accu op het shield, niet aan het dunne pootje van de micro-USB. Pad 2 van J3 heeft daarom bredere koperbruggen (1 mm).
+- GND en BAT+ verwisseld: de gate van Q15 is niet lager dan zijn source en zijn interne diode spert. Er loopt geen accustroom.
+- **5V+ en BAT+ verwisseld:** op de micro-USB-ingang staat geen spanning (gemeten met accu, zonder lader). De node meet dus geen accu en laat U2 uit. Er komt geen 5 V op de accu, tenzij iemand "Lege accu toch laden" indrukt.
+- **Blijft over:** GND en 5V+ verwisseld kan de laadchip van het shield beschadigen. Meet altijd na vóór het aansluiten.
+- Verlies tussen J9 en U17 bij 1,8 A: F4 20 + Q15 hoogstens 85 + sporen ca. 90 mohm = hoogstens ca. 0,35 V (v4.8: ca. 0,17 V, met Q15 in de min). De gemeten accuspanning ligt onder volle belasting dus iets te laag, en de node schakelt iets vroeger af.
+
+### Lader aan en uit (v4.9)
+
+- U2 werkt enkel als GPIO16 hoog is. AP63205: aan boven 1,15 tot 1,23 V, uit onder 1,05 tot 1,15 V. R10 (100k) houdt de pin laag bij het opstarten; de interne pull-up van 1,5 uA geeft daar 0,15 V.
+- De ESP32 laadt enkel met netspanning, bij 2,5 tot 4,35 V en 1 tot 45 graden (sensor in de kamer, dus een benadering van de temperatuur bij de accu).
+- Een accu waarvan de beveiliging is uitgevallen, meet 0 V en laadt niet vanzelf. Daarvoor is er de verborgen knop "Lege accu toch laden" (30 minuten).
+- Werkt de ESP32 niet, dan laadt de accu niet.
+
+### Omschakeling met een diode (v4.9)
+
+- Net: 13,8 V min brug en D2 = ca. 13,4 V. Accu: 11,65 V min D25 = ca. 11,3 V. De hoogste wint, zonder schakeltijd.
+- Kan omdat de accukant altijd lager ligt dan een normale netspanning. Verlies ca. 0,35 V, ongeveer 3 %.
+- Bij de langste kabel (1,9 ohm) springt de accu bij boven ca. 1,1 A in plaats van 1,3 A. Dat is kort en zonder gevolg.
+- D25 en D24 staan in serie: ook als een van beide kortsluit, komt de 13,4 V niet op de accu.
 
 Gemeten aan het shield (29/12/2026): 5 V-uitgang 4,96 tot 5,06 V onbelast; 720 mA in ca. 6,4 ohm bij 1,14 A uit de accu, 75 min zonder merkbare opwarming; 0,348 mA in rust met de schakelaar aan; laadstroom 0,5 A; alle massa's doorverbonden; 99,4 x 29 x 23,8 mm met accu.
 

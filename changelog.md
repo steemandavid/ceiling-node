@@ -1,5 +1,24 @@
 # Ceiling node: changelog
 
+## 2026-12-30: v4.9, simpler power supply, high-side battery protection, controlled charging
+
+- Reverse polarity protection moved to the battery positive (Q15 is now AO3401A). The shield ground is common to the
+  charging input and the battery (measured), so the switch in the negative was bypassed in normal use. J9 pin 1 is now
+  unconnected; the shield is wired with three wires: 5V+, GND, BAT+.
+- The ESP32 now enables the charger supply U2 (GPIO16, LAAD_EN, R10 pull-down). It charges only with mains present, a
+  battery voltage of 2.5 to 4.35 V and 1 to 45 degrees C. With 5V+ and BAT+ swapped the node sees no battery and stays off.
+- Mains/battery changeover: one diode D25 (SS34) replaces U1, Q1, Q2, R3-R7 and C3.
+- Load switch U5 with C21, C22 and TP11 removed. RGB LEDs and amplifier are on +5V permanently; the ESP32 switches them
+  off with their control signals (datasheets: at most 1 uA per LED, 0.6 uA typical for the amplifier).
+- Firmware: charge control, battery cut-off below 3.0 V also with weak mains, battery back above 3.6 V, hidden button
+  to charge an empty battery. Compiles; never run on hardware.
+- New drawing: power section as one fully wired schematic without labels (preview 14, tools/voeding.py), compared with
+  the real netlist by tools/voeding_check.py.
+- ERC: 1 known harmless warning. DRC: 0 unconnected, 0 shorts, 0 clearance, 0 dangling; left: 9 thermal relief, 3
+  intentional courtyard overlaps, 5 silkscreen, and text field messages.
+- 12 components fewer, 1 more. Budget: prototype about EUR 413, series of 20 about EUR 1,592 (EUR 80 per node), 15 %
+  contingency included.
+
 ## 2026-12-30: v4.8, latching cut-off, battery fuse, reverse polarity protection
 
 - **Design error in v4.7 fixed:** the low-battery cut-off probably did not stay off. The ESP32 releases GPIO10 when it

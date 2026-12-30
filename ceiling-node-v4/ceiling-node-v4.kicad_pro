@@ -556,7 +556,7 @@
       },
       {
         "netclass": "V12",
-        "pattern": "ACCU_MIN"
+        "pattern": "ACCU_F"
       }
     ]
   },

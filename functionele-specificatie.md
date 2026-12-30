@@ -52,7 +52,7 @@ Status: 27/12/2026. Eén ontwerp voor alle kamers (ca 20 nodes). Uitgewerkt in h
 - Print blijft zichtbaar (geen kap).
 
 ## Te verwerken in het ontwerp
-- ESP32-S3 N16R8, zoemer MLT-8530 op 5 V via 2,2 ohm, sterkere IR-zender, SCD40, uitschakelbare 5 V voor de spaarstand.
+- ESP32-S3 N16R8, zoemer MLT-8530 op 5 V via 2,2 ohm, sterkere IR-zender, SCD40. (Uitschakelbare 5 V: vervallen in v4.9.)
 - Omschakeling 12 V/accu nakijken bij spanningsval over de UTP (v3 heeft te weinig marge onder ca 11 V).
 
 ## Componentenkeuze (voorstel, zie componenten.md)
@@ -92,3 +92,12 @@ Status: 27/12/2026. Eén ontwerp voor alle kamers (ca 20 nodes). Uitgewerkt in h
 - Afschakeling van een lege accu vergrendelt nu met een aparte spanningsbewaker (U18), los van de ESP32.
 - Zekering in de accuplus (F4, 3 A traag, niet herstelbaar) en beveiliging tegen omgekeerd aansluiten van de accu (Q15).
 - Meldt een node een accuspanning van bijna 0 V terwijl de accu erin zit, dan is F4 gesprongen of de accu omgekeerd aangesloten.
+
+## Aanvulling v4.9 (30/12/2026)
+
+- Shield aansluiten met drie draden: 5V+ en GND (J3), BAT+ (J9 pin 2). J9 pin 1 blijft leeg. De GND-draad gaat naar de min van de accu op het shield.
+- Ompoolbeveiliging zit in de plus van de accu.
+- De node laadt de accu enkel bij een normale accuspanning (2,5 tot 4,35 V), met netspanning en tussen 1 en 45 graden. Een volledig lege accu laadt pas na de knop "Lege accu toch laden".
+- Omschakeling tussen net en accu met twee diodes.
+- Versterker en RGB-leds hangen vast aan de 5 V; de ESP32 zet ze in spaarstand uit met hun stuursignaal.
+- Tip: schakel de centrale 13,8 V af en toe even uit om accu en omvormer te testen.

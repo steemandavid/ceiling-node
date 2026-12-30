@@ -9,7 +9,7 @@
 
 Kopieer `secrets.example.yaml` naar `secrets.yaml` en vul je eigen waarden in. Een extra bestand voeg je toe met `packages:`.
 
-Gecompileerd met ESPHome 2026.12.2 op 28/12/2026. **Nog niet op hardware getest.**
+Gecompileerd met ESPHome 2026.12.2 op 30/12/2026. **Nog niet op hardware getest.**
 
 ## Geheugen (gemeten bij het compileren)
 
@@ -37,6 +37,7 @@ Tijdens het draaien komt daar nog geheugen bij voor wifi, audio en het wekwoord.
 | Noodlicht, statusled | `ledc`, `monochromatic` |
 | Spanning net en accu | `adc` |
 | Accu afschakelen (GPIO10) | `gpio` switch, open drain |
+| Accu laden (GPIO16) | `gpio` switch, zie script `laden_bijwerken` |
 
 ## Conflicten
 

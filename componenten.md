@@ -22,9 +22,9 @@ Voorraad en stuksprijs (USD, kleinste afname) uit de JLCPCB-catalogus op 27/12/2
 | Regelaar 5 V (2x) | AP63205WU-7 | C2071056 | 24107 | 0,46 | 2 A, 3,8-32 V in |
 | Regelaar 3,3 V (sinds v4.7) | AP63200WU-7 | C2071868 | 13202 | 0,98 | 2 A, 3,8-32 V in, regelbaar |
 | MOSFET N | AO3400A | C20917 | 1176333 | 0,08 | basic part |
-| MOSFET P (accu-omschakeling) | 2x AO3407A | C15155 | 82970 | 0,10 | |
-| Spanningsbewaker | TLV431ASN1T1G (onsemi, 16 V) | C127592 | 10797 | 0,18 | niet de TI-versie: die verdraagt maar 6 V |
-| 5 V uit in spaarstand | TPS22918DBVR | C131941 | 14540 | 0,34 | |
+| MOSFET P (accu-omschakeling) | 2x AO3407A | C15155 | 82970 | 0,10 | vervallen in v4.9; het type blijft in gebruik voor Q9, Q11 en Q13 |
+| Spanningsbewaker | TLV431ASN1T1G (onsemi, 16 V) | C127592 | 10797 | 0,18 | vervallen in v4.9 |
+| 5 V uit in spaarstand | TPS22918DBVR | C131941 | 14540 | 0,34 | vervallen in v4.9 |
 | Klemmen 3,5 mm | KF350-3.5-2P | C474892 | 20324 | 0,12 | |
 
 Zelf te monteren: HC-SR501 (in huis), sirene (rond, 52 mm, 48 mm hoog), 18650-shield (5 V-versie, in huis) met beschermde 18650.
@@ -125,3 +125,14 @@ ESP32-S3-WROOM-1-N16R8 blijft. De grootste uitvoering, WROOM-2-N32R16V (C4241729
 | F4, zekering van de accu | Littelfuse 0468003.NRHF, 3 A traag, 32 V, 1206 (C41342) | ja, $0,09, voorraad 14323 |
 | Q15, ompoolbeveiliging | AO3400A | nee |
 | R58 10k, C94 100 nF | 0603 | nee |
+
+## Gewijzigd in v4.9 (30/12/2026)
+
+| Functie | Onderdeel | Nieuw type? |
+|---|---|---|
+| D25, accu neemt over bij stroomuitval | SS34 (C8678) | nee (ook D2, D3, D24) |
+| Q15, ompoolbeveiliging in de accuplus | AO3401A (C15127, basic, $0,08, voorraad 1,4 miljoen) in plaats van AO3400A | ja |
+| R10 | verplaatst: houdt de lader uit zolang de ESP32 niet gestart is | nee |
+| Vervallen | U1 (TLV431), Q1, Q2, R3 tot R7, C3, U5 (TPS22918), C21, C22 | 4 types minder (ook 47k en 10 nF) |
+
+- AO3407A is voor Q15 niet geschikt: zijn drempel gaat tot 2,4 V en hij is niet gespecificeerd onder 4,5 V, terwijl de accu tot 3,0 V zakt. AO3401A is gespecificeerd vanaf 2,5 V.
