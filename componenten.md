@@ -136,3 +136,15 @@ ESP32-S3-WROOM-1-N16R8 blijft. De grootste uitvoering, WROOM-2-N32R16V (C4241729
 | Vervallen | U1 (TLV431), Q1, Q2, R3 tot R7, C3, U5 (TPS22918), C21, C22 | 4 types minder (ook 47k en 10 nF) |
 
 - AO3407A is voor Q15 niet geschikt: zijn drempel gaat tot 2,4 V en hij is niet gespecificeerd onder 4,5 V, terwijl de accu tot 3,0 V zakt. AO3401A is gespecificeerd vanaf 2,5 V.
+
+## Zelf te solderen onderdelen: Farnell in plaats van LCSC (30/12/2026)
+
+Bestellijst: `ceiling-node-v4/productie/bom-farnell.xlsx` (gemaakt met `tools/farnell.py`). De print verandert niet.
+
+| Onderdeel | Was (LCSC) | Wordt (Farnell) |
+|---|---|---|
+| Schroefklemmen (7 per print) | KF350-3.5-2P | CamdenBoss CTBP3051/2, 2527545 |
+| C1, C4 | RVT1V101M0607 | Panasonic EEEFK1V101XP, 1850114 |
+| J8 | geen type gekozen | Harwin M20-9990345, 1022248 |
+| Klapferriet FC1 | ZCAT3035-1330-BK | hetzelfde, 2364663 |
+| CO2-sensor (6 nodes) | SCD40-D-R2 | SCD40-D-R1, 3677905: zelfde sensor, kleinere rol |
