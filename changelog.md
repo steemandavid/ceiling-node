@@ -12,6 +12,13 @@
   least 192 mm deep. Siren and shield were measured from photos, about 0.5 mm accurate.
 - Holding force is calculated, not measured: 14 N new in a 70 mm hole, 7 N after 50 % creep, for about 3 N of weight.
 - Collision check with simplified models: none, except the intended preload of the spring arms. Cables not included.
+- After the first PLA draft (the changes below are not printed yet): siren bore tighter (rim 53.2 to 52.4, body 55.8 to
+  54.6), chosen with printed test rings; flat plate behind the PIR 2 mm closer to the PCB; 0.2 mm play on all
+  sides of the sound channels (was 0.3, and 0.6 on the PIR side; checked with an accurately cut paper PCB). Siren ledge halved to 1.2 mm
+  and left out in front of the sound channels. Cup length matched to the siren with its 2 mm foam pad (compressed 1 mm by
+  the carrier, which now rests on the posts). Shield 2 mm lower on the
+  carrier and its upper slots 1 mm longer, after fitting the printed carrier. Hole depth needed is now 187 mm. To check once the PCBs arrive:
+  the PIR tabs sagged while printing, and the play of the channels.
 - Farnell order list for the hand-soldered parts: `ceiling-node-v4/productie/bom-farnell*`, made by `tools/farnell.py`.
   Stock and prices were not checked on the Farnell site; the budget still uses the old prices.
 

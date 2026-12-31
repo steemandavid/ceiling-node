@@ -106,8 +106,8 @@ Status: 27/12/2026. Eén ontwerp voor alle kamers (ca 20 nodes). Uitgewerkt in h
 
 - 3D-geprinte houder in twee delen, zie `houder/README.md`: beker met veerarmen, geluidskanalen en haakjes, en een drager voor het 18650-shield.
 - Niet boren in het plafond: de beker klemt in het gat. De print klikt vast in de twee geluidsgaten en ligt tegen het plafond.
-- De montagelip van de sirene moet eraf. De witte rand is 52 mm, de behuizing ca. 54,6 mm, met lip ca. 68,6 mm.
+- De montagelip van de sirene moet eraf. De witte rand is ca. 52,3 mm, de behuizing ca. 54,5 mm, met lip ca. 68,6 mm.
 - Het shield is met USB-A-stekker ca. 105 mm lang; de print van het shield ca. 98 mm.
-- Nodige diepte in het gat: minstens 192 mm.
+- Nodige diepte in het gat: minstens 187 mm.
 - Eén soort schroef: 8x M3x12 per node, zonder inserts of moeren.
 - De geluidskanalen eindigen gelijk met de voorkant van de print; enkel de haakjes steken 1,6 mm uit.
