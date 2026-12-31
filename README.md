@@ -21,7 +21,8 @@ A round 100 mm ESP32-S3 board for the ceiling, running ESPHome with Home Assista
 |---|---|
 | `ceiling-node-v4/` | Current KiCad 10 project |
 | `ceiling-node-v4/preview/` | Images, and a 1:1 PDF to print on A4 |
-| `ceiling-node-v4/productie/` | Gerbers, placement file and BOM for JLCPCB |
+| `ceiling-node-v4/productie/` | Gerbers, placement file and BOM for JLCPCB; Farnell order list for the hand-soldered parts |
+| `houder/` | 3D-printed holder for the ceiling hole (OpenSCAD and STL), not printed or fitted yet |
 | `esphome/` | Firmware, memory measurements and known conflicts |
 | `functionele-specificatie.md` | Functional specification |
 | `componenten.md`, `datasheetcontrole.md` | Component choices and datasheet checks |

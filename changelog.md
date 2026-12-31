@@ -1,5 +1,20 @@
 # Ceiling node: changelog
 
+## 2026-12-31: 3D-printed holder, Farnell order list
+
+- New folder `houder/`: OpenSCAD model, two STL files, overview image and manual (Dutch). Not printed or fitted yet.
+  - Cup: clamps in the 70 mm hole with four spring arms, no drilling in the ceiling. Holds the siren and leads its sound
+    through the two openings in the PCB. The PCB clips onto four hooks in those openings.
+  - Carrier: holds the 18650 shield, with strain relief and two wide cable openings. The battery stays removable.
+  - One screw type: 8x M3x12 per node, cutting their own thread in 2.6 mm holes. No inserts or nuts.
+  - Channels end flush with the PCB front; only the hooks stick out 1.6 mm. The cup therefore needs a brim and supports.
+- Needed: saw the mounting lip off the siren (about 68.6 mm with lip, 54.6 mm without); hole at most 71 mm wide and at
+  least 192 mm deep. Siren and shield were measured from photos, about 0.5 mm accurate.
+- Holding force is calculated, not measured: 14 N new in a 70 mm hole, 7 N after 50 % creep, for about 3 N of weight.
+- Collision check with simplified models: none, except the intended preload of the spring arms. Cables not included.
+- Farnell order list for the hand-soldered parts: `ceiling-node-v4/productie/bom-farnell*`, made by `tools/farnell.py`.
+  Stock and prices were not checked on the Farnell site; the budget still uses the old prices.
+
 ## 2026-12-30: v4.9, simpler power supply, high-side battery protection, controlled charging
 
 - Reverse polarity protection moved to the battery positive (Q15 is now AO3401A). The shield ground is common to the
