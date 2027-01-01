@@ -1,4 +1,4 @@
-# Ceiling node v4.10: volledige configuratie, als startpunt.
+# Ceiling node v4.11: volledige configuratie, als startpunt.
 # Compileert, maar is nog niet op echte hardware getest.
 # CO2-sensor: voeg co2.yaml toe onder packages. Bluetooth-proxy: bluetooth-proxy.yaml.
 substitutions:

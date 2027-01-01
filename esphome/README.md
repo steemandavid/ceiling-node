@@ -9,7 +9,7 @@
 
 Kopieer `secrets.example.yaml` naar `secrets.yaml` en vul je eigen waarden in. Een extra bestand voeg je toe met `packages:`.
 
-Gecompileerd met ESPHome 2026.12.2 op 01/01/2027 (v4.10). **Nog niet op hardware getest.**
+Gecompileerd met ESPHome 2026.12.2 op 01/01/2027 (v4.10; v4.11 verandert niets aan de firmware). **Nog niet op hardware getest.**
 
 ## Geheugen (gemeten bij het compileren van v4.9; v4.10 zonder CO2: 1,53 MB en 129 kB)
 

@@ -63,7 +63,7 @@ t('naar PIR, zoemer\nen audio-3,3 V',225,7); t('naar versterker\nen RGB-leds',22
 t('+VBR',73.5,6.3); t('+12V_IN  (ca. 13,7 V)',92,6.3); t('+12V  (ca. 13,4 V)',120,6.3); t('ook naar sirene, noodlicht, IR-leds; van USB via D3',138,3.8)
 t('+5V',206,6.3); t('+3V3',207,41.3); 
 t('ADC_12V: voedingsspanning meten (13,8 V geeft 2,49 V)',118,38)
-t('Ceiling node v4.10: voedingsgedeelte (blokken 1 tot 5)',3,46,3.2,True)
+t('Ceiling node v4.11: voedingsgedeelte (blokken 1 tot 5)',3,46,3.2,True)
 t('Alles is met lijnen verbonden. Het pijltje omlaag is overal dezelfde massa (GND).\nEen stip is een verbinding. Lijnen die kruisen zonder stip raken elkaar niet.\nNiet getekend: extra ontstoorcondensatoren (blokken 13 en 15), testpads, klapferriet.',3,50.5,1.8)
 for i,(c,s) in enumerate((((200,0,0),'13,8 V en 12 V'),((150,0,150),'5 V'),((0,90,210),'3,3 V'),((0,130,60),'signalen'),((60,60,60),'overige'))):
     x=3+14.5*i; body.append(['polyline',['pts',['xy',g(x),g(60)],['xy',g(x+3),g(60)]],['stroke',['width','0.6'],['type','solid'],['color',*map(str,c),'1']],['fill',['type','none']],U()]); t(s,x+3.6,59.4,1.8)
@@ -99,5 +99,5 @@ def shift(o):
 for o in body: shift(o)
 os.makedirs(OUT,exist_ok=True); NM='ceiling-node-v4-voeding'
 sch=['kicad_sch',['version','20260306'],['generator',Q('eeschema')],['generator_version',Q('10.0')],['uuid',root],['paper',Q('User'),'612','216'],
- ['title_block',['title',Q('Ceiling node v4: voeding')],['date',Q('2027-01-01')],['rev',Q('4.10')]],libs]+body+[['sheet_instances',['path',Q('/'),['page',Q('1')]]],['embedded_fonts','no']]
+ ['title_block',['title',Q('Ceiling node v4: voeding')],['date',Q('2027-01-01')],['rev',Q('4.11')]],libs]+body+[['sheet_instances',['path',Q('/'),['page',Q('1')]]],['embedded_fonts','no']]
 open(f'{OUT}/{NM}.kicad_sch','w').write(dump(sch)+'\n')

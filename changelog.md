@@ -1,5 +1,17 @@
 # Ceiling node: changelog
 
+## 2027-01-01: v4.11, larger expansion header, prototype order files
+
+- J10 is now a 2x5 header (was 1x7): GPIO2, GPIO10 and GPIO16 added to GPIO39-42, GND, 5 V and 3.3 V. Nothing else
+  changed in the schematic. Affected tracks rerouted (`tools/routing/v4.11/`); supply track resistances unchanged.
+- ERC: 1 known harmless warning. DRC: 0 unconnected, 0 shorts, 0 clearance, 0 dangling; left: 2 thermal relief, 3
+  courtyard overlaps (new: J10 next to the ESP32 module; the header body is on the back), 3 silkscreen, and text field messages.
+- New folder `ceiling-node-v4/productie-prototype/`: gerbers, BOM and placement for 2 boards with the SCD40 (U11)
+  placed by JLCPCB, and an order guide. Part rotation is not checked in the JLCPCB viewer yet.
+- UPS is an APC SRT3000RMXLI. Estimated run time with only the nodes: 2 to 4 hours, not measured.
+- Heat of the regulators calculated, see `datasheetcontrole.md`. Budget: two complete prototypes about EUR 454, 15 %
+  contingency included; series unchanged (EUR 1,442).
+
 ## 2027-01-01: v4.10, no battery on the node, central backup supply
 
 - Decision: one central 13.8 V supply for all nodes in the network rack, behind the UPS. The 18650 shield is gone.

@@ -26,8 +26,14 @@ with open(f'{P}/bom-jlcpcb.csv','w',newline='') as f:
     w=csv.writer(f); w.writerow(['Comment','Designator','Footprint','JLCPCB Part #'])
     for k,v in jlc.items():
         if v!=['U11']: w.writerow([k[1],','.join(v),k[2],k[0]])
+# aparte map voor de prototypebestelling: dezelfde print, met de CO2-sensor U11 door JLCPCB bestukt
+PP=D+'/productie-prototype'; os.makedirs(PP,exist_ok=True); shutil.copy(P+'/gerbers.zip',PP+'/gerbers-prototype.zip'); u=b.FindFootprintByReference('U11'); p=u.GetPosition()
+ppos=sorted(pos+[('U11',u.GetValue(),str(u.GetFPID().GetLibItemName()),f'{p.x/1e6:.4f}mm',f'{-p.y/1e6:.4f}mm','Top',f'{u.GetOrientationDegrees()%360:.0f}')],key=lambda q:key(q[0]))
+with open(PP+'/plaatsing-prototype.csv','w',newline='') as f: w=csv.writer(f); w.writerow(['Designator','Val','Package','Mid X','Mid Y','Layer','Rotation']); w.writerows(ppos)
+with open(PP+'/bom-prototype.csv','w',newline='') as f:
+    w=csv.writer(f); w.writerow(['Comment','Designator','Footprint','JLCPCB Part #']); w.writerows([k[1],','.join(v),k[2],k[0]] for k,v in jlc.items())
 # voorraad en prijs
-c=T+'/prijs.json'; info=json.load(open(c)) if os.path.exists(c) else {}
+c=T+'/prijs.json'; info=json.load(open(c)) if os.path.exists(c) and '--vers' not in sys.argv else {}   # --vers: voorraad en prijs opnieuw opvragen
 def q(k):
     d=json.dumps({"keyword":k,"currentPage":1,"pageSize":5}).encode(); r=urllib.request.Request("https://jlcpcb.com/api/overseas-pcb-order/v1/shoppingCart/smtGood/selectSmtComponentList/v2",d,{"Content-Type":"application/json","User-Agent":"Mozilla/5.0"})
     for e in ((json.load(urllib.request.urlopen(r,timeout=30))['data']['componentPageInfo'] or {}).get('list') or []):
@@ -77,17 +83,17 @@ def sheet(t,rows,n,note,extra=None):
         row[0].alignment=row[1].alignment=Alignment(wrap_text=True,vertical='top'); row[11].number_format='0.0000'; row[12].number_format='0.00'
         for c_ in row[2:]: c_.alignment=Alignment(vertical='top')
     w.freeze_panes='B5'; w.auto_filter.ref=f'A4:M{r-1}'; w.page_setup.orientation='landscape'; w.page_setup.fitToWidth=1; w.page_setup.fitToHeight=0; w.sheet_properties.pageSetUpPr.fitToPage=True
-dt='Voorraad en prijs uit de JLCPCB-catalogus op 30/12/2026; prijs volgens de aantallen in dit blad, zonder bestukkingskosten. Gesorteerd op kostprijs, hoogste eerst.'
+dt='Voorraad en prijs uit de JLCPCB-catalogus op 01/01/2027; prijs volgens de aantallen in dit blad, zonder bestukkingskosten. Gesorteerd op kostprijs, hoogste eerst.'
 sheet('JLCPCB',[(k,v) for k,v in jlc.items() if v!=['U11']],20,'Door JLCPCB te bestukken, voorkant, alle 20 printen in een bestelling. '+dt)
 sheet('CO2-sensor',CO2,6,'Zelf te solderen op de voorkant, enkel op de 6 printen met CO2-meting. Apart te bestellen, bv. bij LCSC. '+dt)
 sheet('Zelf te solderen',list(zelf.items())+FC,20,'Zelf te solderen op de achterkant, en het losse klapferriet. Apart te bestellen, bv. bij LCSC. '+dt)
-sheet('Prototype JLCPCB',[(k,v) for k,v in jlc.items() if v!=['U11']],2,'Prototype: JLCPCB bestukt er minstens 2. '+dt)
+sheet('Prototype JLCPCB',list(jlc.items()),2,'Prototype: 2 printen, met CO2-sensor (U11) door JLCPCB bestukt. '+dt)
 sheet('Prototype zelf te solderen',list(zelf.items())+FC,2,'Prototype: klemmen, pinheader, C1, C4 en klapferriet voor 2 printen. '+dt)
 # budget: prototype en serie
 ext=lambda c: sum((info.get(k[0]) or {}).get('lib')=='extended' for k,v in jlc.items() if c or v!=['U11'])
 E1,E2=ext(True),ext(False); pads=sum(1 for f in b.GetFootprints() if not f.IsFlipped() and not f.IsDNP() and f.GetReference()!='U11' for p in f.Pads() if p.GetNumber())
-soort=sum(v!=['U11'] for v in jlc.values()); last=lambda t:f"='{t}'!M{wb[t].max_row}"
-w=wb.create_sheet('Budget',0); w.append(['Ruw budget, 01/01/2027 (v4.10, zonder accu; prijzen van 30/12/2026). Geel = schatting zonder offerte, zelf aan te passen. Zonder UTP-kabel (ligt er al) en gereedschap.']); w['A1'].font=Font(italic=True)
+padU=sum(1 for p in b.FindFootprintByReference('U11').Pads() if p.GetNumber()); soort=sum(v!=['U11'] for v in jlc.values()); last=lambda t:f"='{t}'!M{wb[t].max_row}"
+w=wb.create_sheet('Budget',0); w.append(['Ruw budget, 01/01/2027 (v4.11; prijzen van 01/01/2027). Geel = schatting zonder offerte, zelf aan te passen. Zonder UTP-kabel (ligt er al) en gereedschap.']); w['A1'].font=Font(italic=True)
 w.append(['Euro per dollar',.94,'ECB, 29/12/2026: 1 euro = 1,0662 dollar']); w.append(['Btw',.21]); Y=PatternFill('solid',fgColor='FFF2CC'); tot={}
 def blok(titel,rows,n,extra=None):
     w.append([]); w.append([titel]); w.cell(w.max_row,1).font=Font(bold=True,size=13); w.append(['Post','Aantal','Stukprijs USD (excl. btw)','Stukprijs EUR (incl. btw)','Totaal EUR','Toelichting'])
@@ -102,10 +108,11 @@ def blok(titel,rows,n,extra=None):
     tot[titel]=z+3
 OP=[('Opstart en stencil bestukking (Standard, 1 kant)',1,33.77,None,'JLCPCB: 25,56 + 8,21 USD per bestelling',0),('Laadkosten per soort onderdeel (Standard)',soort,1.53,None,'JLCPCB: per soort, per bestelling, ongeacht het aantal printen',0),
 ('Handlingkosten',1,14.93,None,'JLCPCB rekent dit bij als Standard minder dan 14,93 USD duurder is dan Economic, als beide kunnen. Mogelijk niet van toepassing',1)]
-blok('A. Prototype: 5 kale printen, 2 bestukt, 1 volledig afgewerkt',[('Onderdelen, 2 printen',1,last('Prototype JLCPCB'),None,'Som van het blad Prototype JLCPCB',0),('Minimumafname en verlies bij het bestukken',1,25,None,'Schatting',1)]+OP+[('Soldeerpunten',pads*2,.0016,None,'JLCPCB-tarief',0),
+OPP=[OP[0],(OP[1][0],soort+1)+OP[1][2:],OP[2]]
+blok('A. Prototype: 5 kale printen, 2 bestukt met CO2-sensor, 2 volledig afgewerkt',[('Onderdelen, 2 printen',1,last('Prototype JLCPCB'),None,'Som van het blad Prototype JLCPCB',0),('Minimumafname en verlies bij het bestukken',1,25,None,'Schatting',1)]+OPP+[('Soldeerpunten',(pads+padU)*2,.0016,None,'JLCPCB-tarief',0),
 ('5 kale prints, 4 lagen, wit',1,45,None,'Schatting, ook technische opstartkosten; offerte opvragen',1),('Verzending JLCPCB',1,25,None,'Schatting',1),('Invoerrechten en inklaring',1,None,15,'Schatting',1),
 ('Klemmen, pinheader, C1/C4 en klapferriet',1,last('Prototype zelf te solderen'),None,'Som van het blad, voor 2 printen',0),('Verzending losse onderdelen (LCSC)',1,12,None,'Schatting',1),
-('HC-SR501',1,None,0,'In huis',0),('Sirene 12 V',1,None,4,'Schatting',1),('Luidspreker 8 ohm',1,None,4,'Schatting',1),('3D-geprinte houder',1,None,1.5,'Schatting, enkel filament',1),('Voeding 13,8 V',1,None,0,'Niet gerekend: labvoeding op de werktafel',0)],1)
+('HC-SR501',2,None,0,'In huis',0),('Sirene 12 V',2,None,4,'Schatting',1),('Luidspreker 8 ohm',2,None,4,'Schatting',1),('3D-geprinte houder',2,None,1.5,'Schatting, enkel filament',1),('Voeding 13,8 V',1,None,0,'Niet gerekend: labvoeding op de werktafel',0)],1)
 blok('B. Serie: 20 nodes, later te bestellen',[('Onderdelen, 20 prints',1,last('JLCPCB'),None,'Som van het blad JLCPCB',0),('Minimumafname en verlies bij het bestukken',1,25,None,'Schatting',1)]+OP+[('Soldeerpunten',pads*20,.0016,None,'JLCPCB-tarief',0),
 ('20 kale prints, 4 lagen, wit',1,90,None,'Schatting: offerte opvragen',1),('Verzending JLCPCB',1,45,None,'Schatting',1),('Invoerrechten en inklaring',1,None,40,'Schatting',1),
 ('CO2-sensor SCD40, 6 stuks',1,last('CO2-sensor'),None,'Som van het blad, zelf te solderen',0),('Klemmen, pinheader, C1/C4 en klapferriet',1,last('Zelf te solderen'),None,'Som van het blad',0),('Verzending losse onderdelen (LCSC)',1,20,None,'Schatting',1),

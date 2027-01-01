@@ -21,7 +21,7 @@ R = [
   'zelfde sensor als SCD40-D-R2, op rol van 60 in plaats van 600', 1, 0, 0, 6, 6, '', 'Neem niet 3805716 (SCD40-D-R2): daar is de minimumafname 600. Voorkant, soldeervlak onderaan: hete lucht of kookplaat nodig.'),
 ]
 wb = Workbook(); w = wb.active; w.title = 'Farnell'
-w.append(['Ceiling node v4.10: te bestellen bij Farnell']); w['A1'].font = Font(bold=True, size=14)
+w.append(['Ceiling node v4.11: te bestellen bij Farnell']); w['A1'].font = Font(bold=True, size=14)
 w.append(['Bestelcodes en maten gecontroleerd op 30/12/2026 via zoekresultaten en fabrikantgegevens. De Farnell-site zelf was niet bereikbaar: voorraad, prijs en minimumafname nakijken in het winkelmandje.']); w['A2'].font = Font(italic=True)
 w.append([])
 w.append(['Referenties', 'Functie', 'Farnell-bestelcode', 'Fabrikant', 'Fabrikantnummer', 'Specificatie', 'Per print', 'Prototype: nodig (2 printen)', 'Prototype: bestellen', 'Serie: nodig (20 printen)', 'Serie: bestellen', 'Reserve', 'Opmerking'])

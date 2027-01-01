@@ -198,12 +198,12 @@ T('Klapferriet om de voedingskabel, kabel er 2 tot 3 keer door.',88,133)
 BOX(5,6,60,32,'12. Statusled en uitbreiding'); EX[0]=True
 FET('N','Q8',18,24); L('LED_STATUS',9,24,'l','input') if False else None
 W((10.5,24),(12,24)); L('LED_STATUS',10.5,24,'l','input'); H('100',12,24); W((15,24),(16,24)); V('10k',15.5,24); P('GND',15.5,27); P('GND',19,26); V('GROEN',19,19,kup=False); V('330',19,16); P('+5V',19,16)
-S('Connector_Generic','Conn_01x07','J10','UITBREIDING (leeg)',50,20,fp='Connector_PinHeader_2.54mm:PinHeader_1x07_P2.54mm_Vertical',rp=(50,15.2),vp=(50,24.8),just='center',dnp=True)
-for i,n in enumerate(('GND','+5V','+3V3','IO39','IO40','IO41','IO42')):
-    W((48,17+i),(46,17+i))
-    if n[0] in'+G': L(n,46,17+i,'l','input')
-    else: L(n,46,17+i,'l')
-T('Groene led: dimbaar en uit te zetten via ESPHome.\nJ10: 4 vrije pinnen, bv. voor een mmWave-radar.',26,28)
+S('Connector_Generic','Conn_02x05_Odd_Even','J10','UITBREIDING (leeg)',48,20,fp='Connector_PinHeader_2.54mm:PinHeader_2x05_P2.54mm_Vertical',rp=(49,16.2),vp=(49,23.8),just='center',dnp=True)
+for i,(a,c) in enumerate((('IO2','GND'),('IO42','+5V'),('IO41','+3V3'),('IO10','IO39'),('IO16','IO40'))):
+    W((46,18+i),(44,18+i)); L(a,44,18+i,'l'); W((51,18+i),(53,18+i))
+    if c[0] in'+G': L(c,53,18+i,'r','input')
+    else: L(c,53,18+i,'r')
+T('Groene led: dimbaar en uit te zetten via ESPHome.\nJ10: 7 vrije pinnen, bv. voor een mmWave-radar.\nIO2 en IO10 kunnen ook analoog meten.',26,28)
 # ================= 14 extra filtering
 BOX(5,137,60,160,'13. Extra ontstoring en ESD bij de klemmen')
 def ROW(y,x,net,vals,lab=False):
@@ -265,7 +265,7 @@ T('Op USB alleen: ESP32 en sensoren werken, de sirene niet.\nVoor uploads vanaf 
 BOX(63,35,126,104,'7. ESP32-S3-WROOM-1-N16R8'); x,y=95,64
 S('RF_Module','ESP32-S3-WROOM-1','U7','ESP32-S3-WROOM-1-N16R8',x,y,lcsc='C2913202',mpn='ESP32-S3-WROOM-1-N16R8',rp=(x+1,y-11.6),vp=(x+1,y+12)); P('GND',x,y+11)
 W((95,53),(95,47),(112,47)); CG('22u/25V',100,47); CG('100n',106,47); P('+3V3',112,47)
-lft=[('ESP_EN',55),('BOOT',57),('ADC_12V',58),(0,59),(0,60),('SIREN',61),('LED_WIT',62),('BUZZER',63),('PIR',64),('I2C_SDA',65),('I2C_SCL',66),(0,67),('MIC_CLK',68),('MIC_SD',69),('AMP_BCLK',70),('AMP_LRCLK',71),('ROOK',72),(0,73)]
+lft=[('ESP_EN',55),('BOOT',57),('ADC_12V',58),('IO2',59),(0,60),('SIREN',61),('LED_WIT',62),('BUZZER',63),('PIR',64),('I2C_SDA',65),('I2C_SCL',66),('IO10',67),('MIC_CLK',68),('MIC_SD',69),('AMP_BCLK',70),('AMP_LRCLK',71),('ROOK',72),('IO16',73)]
 rgt=[('TXD0',55),('RXD0',56),('IR_TX',57),('IR_RX',58),('USB_DM',59),('USB_DP',60),('AMP_DIN',61),(0,62),(0,63),(0,64),('LED_STATUS',65),('IO39',66),('IO40',67),('IO41',68),('IO42',69),(0,70),(0,71),('AMP_SD',72),('RGB_DATA',73)]
 for lab,yy in lft:
     if lab: W((89,yy),(87,yy)); L(lab,87,yy,'l')
@@ -273,7 +273,7 @@ for lab,yy in lft:
 for lab,yy in rgt:
     if lab: W((101,yy),(103,yy)); L(lab,103,yy,'r')
     else: NC(101,yy)
-T('Niet gebruikt: GPIO3, 45, 46 (opstartpinnen),\nGPIO35-37 (bezet door PSRAM). IO39-42 op J10.\nVrij sinds v4.10: GPIO2, GPIO10 en GPIO16.',66,78)
+T('Niet gebruikt: GPIO3, 45, 46 (opstartpinnen),\nGPIO35-37 (bezet door PSRAM). Op J10: GPIO2, 10, 16\nen 39-42. IO2 en IO10: ADC1, IO16: ADC2 (niet met wifi).',66,78)
 def SW(ref,val,x,y): S('Switch','SW_Push',ref,val,x,y,rot=90,fp='Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A',lcsc='C318884',mpn='TS-1187A-B-A-B',rp=(x+1.3,y-.4),vp=(x+1.3,y+.4),just='right')
 P('+3V3',72,86); V('10k',72,86); CG('1u',76,89); SW('SW1','RESET',81,91); P('GND',81,93); W((72,89),(84,89)); L('ESP_EN',84,89)
 P('+3V3',95,86); V('10k',95,86); SW('SW2','BOOT',99,91); P('GND',99,93); W((95,89),(102,89)); L('BOOT',102,89)
@@ -382,7 +382,7 @@ for p in sorted(cand):
     if c>=3: body.append(['junction',['at',g(p[0]),g(p[1])],['diameter','0'],['color','0','0','0','0'],U()])
 for a,b in wires: body.append(['wire',['pts',['xy',g(a[0]),g(a[1])],['xy',g(b[0]),g(b[1])]],['stroke',['width','0'],['type','default']],U()])
 sch=['kicad_sch',['version','20260306'],['generator',Q('eeschema')],['generator_version',Q('10.0')],['uuid',root],['paper',Q('User'),'690','420'],
- ['title_block',['title',Q('Ceiling node v4')],['date',Q('2027-01-01')],['rev',Q('4.10')],['comment','1',Q('ESP32-S3, 13,8 V centraal achter de UPS, assemblage door JLCPCB')]],libs]+body+[['sheet_instances',['path',Q('/'),['page',Q('1')]]],['embedded_fonts','no']]
+ ['title_block',['title',Q('Ceiling node v4')],['date',Q('2027-01-01')],['rev',Q('4.11')],['comment','1',Q('ESP32-S3, 13,8 V centraal achter de UPS, assemblage door JLCPCB')]],libs]+body+[['sheet_instances',['path',Q('/'),['page',Q('1')]]],['embedded_fonts','no']]
 open(f'{O}/{N}.kicad_sch','w').write(dump(sch)+'\n')
 for s in own: 
     pass

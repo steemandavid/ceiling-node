@@ -1,6 +1,6 @@
 # Ceiling node: functionele specificatie
 
-Status: 01/01/2027 (v4.10). Eén ontwerp voor alle kamers (ca 20 nodes). Uitgewerkt in het schema ceiling-node-v4; v3 is vervallen.
+Status: 01/01/2027 (v4.11). Eén ontwerp voor alle kamers (ca 20 nodes). Uitgewerkt in het schema ceiling-node-v4; v3 is vervallen.
 
 ## Voorrang van toestanden
 1. Rookalarm  2. Inbraakalarm  3. Stroomuitval  4. Spraakassistent en meldingen  5. Nachtlicht
@@ -61,7 +61,7 @@ Status: 01/01/2027 (v4.10). Eén ontwerp voor alle kamers (ca 20 nodes). Uitgewe
 
 - Groene statusled (GPIO38): brandt bij verbinding met Home Assistant, helderheid volgt het omgevingslicht, 's nachts heel zwak, uitschakelbaar. Voorbeeld: esphome/statusled.yaml.
 - Polariteit van de 13,8 V-voeding maakt niet uit; herstelbare zekeringen.
-- GPIO39-42 met 5 V, 3,3 V en GND op J10 voor latere uitbreiding.
+- J10 (2x5, leeg) voor latere uitbreiding: GPIO2, 10, 16 en 39-42 met 5 V, 3,3 V en GND. GPIO2 en GPIO10 kunnen ook analoog meten; GPIO16 niet zolang wifi werkt.
 - Print in het wit.
 
 ## Aanvulling v4.4 (28/12/2026)
@@ -90,7 +90,7 @@ Status: 01/01/2027 (v4.10). Eén ontwerp voor alle kamers (ca 20 nodes). Uitgewe
 - **Home Assistant:** een entiteit die aan is als er netspanning is (standaardnaam `binary_sensor.netspanning`). De UPS moet daarvoor nog aan Home Assistant gekoppeld worden.
 - **Aanbevolen:** laat Home Assistant waarschuwen als nodes wegvallen, want zonder voeding zwijgen ze.
 - De node meldt "Voedingsspanning te laag" onder 11 V.
-- Geschatte werktijd op de UPS: 1 tot 2 uur, afhankelijk van de rest van het rack. Niet gemeten.
+- UPS: APC SRT3000RMXLI (2700 W, online, 8x 12 V 5 Ah). Geschatte werktijd met enkel de nodes: 2 tot 4 uur; elke andere last in het rack verkort dat. Niet gemeten, en het eigen verbruik van de UPS op batterij is niet bekend.
 
 ## Houder (31/12/2026)
 

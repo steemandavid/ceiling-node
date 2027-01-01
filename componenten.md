@@ -52,7 +52,7 @@ Volledige lijst met alle kleine onderdelen: ceiling-node-v4/ceiling-node-v4-bom.
 | ESD-diode (4x) | PESD5V0S1BA | C19224 | 194538 | 0,06 |
 | Statusled groen | NCD0805G1 | C84260 | 367711 | 0,02 |
 
-Print: wit soldeermasker, zwarte opdruk. J10 (uitbreiding) blijft onbestukt.
+Print: wit soldeermasker, zwarte opdruk. J10 (uitbreiding, 2x5 sinds v4.11) blijft onbestukt.
 
 ## Toegevoegd in v4.3 (27/12/2026)
 
@@ -106,6 +106,10 @@ Vervallen: U1 (TLV431), Q1, Q2, R3 tot R7, C3, U5 (TPS22918), C21, C22.
 ## Gewijzigd in v4.10 (01/01/2027)
 
 Alle onderdelen voor het 18650-shield zijn vervallen: U2, U17, U18, Q13 tot Q15, D24, D25, F4, FB3, L1, L6, J3, J9, R8 tot R10, R50 tot R52, R55 tot R58, C5 tot C10, C56, C68 tot C71 en C88 tot C94. Er zijn geen nieuwe onderdelen. MT3608, TLV803S, AO3401A en de 3 A-zekering zijn niet meer nodig.
+
+## Prototypes (01/01/2027)
+
+Twee printen, met de SCD40 (C3659421, 1880 op voorraad, $15,92) door JLCPCB bestukt. Bestanden en stappen: `ceiling-node-v4/productie-prototype/`.
 
 ## Zelf te solderen onderdelen: Farnell in plaats van LCSC (30/12/2026)
 

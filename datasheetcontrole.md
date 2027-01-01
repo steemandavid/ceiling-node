@@ -1,4 +1,4 @@
-# Controle datasheets en footprints, ceiling-node v4.10 (01/01/2027)
+# Controle datasheets en footprints, ceiling-node v4.11 (01/01/2027)
 
 Alles is op papier gecontroleerd (datasheet, footprint, ERC, DRC). Er is nog niets gebouwd of gemeten.
 
@@ -58,8 +58,8 @@ Footprints: van elk type zijn padnummers, afmetingen en polariteit naast de data
 ## Spoorbreedte
 
 - Doel: 1,5 mm voor ingang en 12 V, 1,0 mm voor 5 V en 3,3 V, 0,5 mm voor leds, luidspreker en andere middelgrote stromen.
-- Aandeel op volle breedte: ingang 86 %, 12 V 73 %, 5 V en 3,3 V 83 %, middelgrote stromen 97 %. De rest is smaller bij de aansluitingen en op krappe doorgangen, meestal 0,6 mm of meer.
-- Smaller dan 0,6 mm: 5 V 7 mm (samen over de hele print). 3,3 V: 25 mm, bewust dun naar het sensoreiland (warmte).
+- Aandeel op volle breedte: ingang 86 %, 12 V 73 %, 5 V en 3,3 V 82 %, middelgrote stromen 97 %. De rest is smaller bij de aansluitingen en op krappe doorgangen, meestal 0,6 mm of meer.
+- Smaller dan 0,6 mm: 5 V 9 mm (samen over de hele print). 3,3 V: 26 mm, bewust dun naar het sensoreiland (warmte).
 
 ## Eindcontrole
 
@@ -67,8 +67,20 @@ Footprints: van elk type zijn padnummers, afmetingen en polariteit naast de data
 - DRC: 0 open verbindingen, 0 kortsluitingen, 0 afstandsfouten, 0 losse sporen of via's. De netten komen overeen met het schema; de 199 pariteitsmeldingen gaan enkel over tekstvelden (Description, Datasheet).
 - Laag 2 is een massavlak zonder sporen.
 - Schakelsporen van de twee verlagende omvormers: 3,0 en 3,5 mm.
-- Resterende meldingen: 2 massa-aansluitingen met minder koperbruggen (allemaal verbonden), 2 overlappende vrije zones van klemmen die bewust tegen elkaar staan (J7/J8, J1/J8), opdruk van U9 op een soldeervlak en USB-opdruk aan de rand.
+- Resterende meldingen: 2 massa-aansluitingen met minder koperbruggen (allemaal verbonden), 3 overlappende vrije zones (J7/J8 en J1/J8 staan bewust tegen elkaar; J10 staat met zijn vrije zone tegen de ESP32-module, maar de pinheader zelf komt op de achterkant), opdruk van U9 op een soldeervlak en USB-opdruk aan de rand.
 - Nog niet nagekeken: draairichting van de onderdelen in de plaatsingsviewer van JLCPCB.
+
+## Warmte (berekend, niet gemeten)
+
+| Onderdeel | Situatie | Verlies | Opwarming |
+|---|---|---|---|
+| U3 (5 V) | 1 A, zware belasting (rendement ca. 94 %) | ca. 0,3 W, spoel inbegrepen | hoogstens ca. 30 graden |
+| U4 (3,3 V) | 0,3 A (rendement ca. 91 %) | ca. 0,1 W | ca. 10 graden |
+| D2 | 0,4 A, volledig alarm | ca. 0,2 W | klein |
+| Q5 (noodlicht) | 95 mA; de LED-spanning is op 9,3 V geschat | ca. 0,3 W | ca. 40 graden |
+
+- Rendement uit figuur 4 van de datasheet van de AP632xx (12 V in), 89 graden per watt voor de behuizing.
+- De opwarming komt boven op de temperatuur van de lucht rond de print. Meet U3, U4 en Q5 na op het prototype, en vergelijk de temperatuursensor met een thermometer.
 
 ## Voeding zonder accu (v4.10)
 
