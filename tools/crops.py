@@ -1,10 +1,6 @@
-# crops.py map oudevolledig : schemabeelden opnieuw uitsnijden op dezelfde plaats
-import sys,glob,os,cv2,json
+# crops.py map : schemabeelden uitsnijden uit 7-schema-volledig.png (rasterstappen van 2,54 mm)
+import sys
 from PIL import Image
-D,OLD=sys.argv[1:3]; o=cv2.imread(OLD,0); new=Image.open(D+'/preview/7-schema-volledig.png').convert('RGB')
-for f in sorted(glob.glob(D+'/preview/*-schema-*.png')):
-    n=os.path.basename(f)
-    if n[0]=='7': continue
-    t=cv2.imread(f,0); _,m,_,p=cv2.minMaxLoc(cv2.matchTemplate(o,t,cv2.TM_CCOEFF_NORMED)); h,w=t.shape
-    if n[:2]=='13': h=142*20-p[1]
-    print(n,round(m,3),p,(w,h)); new.crop((p[0],p[1],p[0]+w,p[1]+h)).save(f,optimize=True)
+D=sys.argv[1]; im=Image.open(D+'/preview/7-schema-volledig.png').convert('RGB'); k=im.width/(690/2.54)
+for n,(a,b,c,d) in {'8-schema-voeding':(3,4,62,88),'9-schema-ingang-omschakeling-esp32':(61,4,128,162),'10-schema-sensoren-geluid':(128,4,230,78),'11-schema-leds-uitgangen':(128,77,230,162),'12-schema-usb-status-esd':(3,105,62,162),'13-schema-buffers':(229,4,268,42)}.items():
+    im.crop(tuple(int(v*k) for v in (a,b,c,d))).save(f'{D}/preview/{n}.png',optimize=True)

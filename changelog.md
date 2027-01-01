@@ -1,5 +1,22 @@
 # Ceiling node: changelog
 
+## 2027-01-01: v4.10, no battery on the node, central backup supply
+
+- Decision: one central 13.8 V supply for all nodes in the network rack, behind the UPS. The 18650 shield is gone.
+- Schematic and PCB: 42 parts and 4 test pads removed (charger, boost converter, cut-off, reverse polarity protection,
+  fuse, changeover diode, battery measurement, J3, J9). No new parts, no value changes, other reference numbers kept.
+  GPIO2, GPIO10 and GPIO16 are free. D2 stays: it keeps USB power off the supply cable. The remaining parts did not move.
+- Dead copper of the removed circuits cleaned up (`tools/routing/v4.10/`). Netlist compared with v4.9: only the intended
+  changes. ERC: 1 known harmless warning. DRC: 0 unconnected, 0 shorts, 0 clearance, 0 dangling; left: 2 thermal relief,
+  2 intentional courtyard overlaps, 3 silkscreen, and text field messages.
+- Holder: the tall carrier is replaced by a flat lid (`stl/2-deksel.stl`). The cup is unchanged. 4 screws instead of 8,
+  hole depth at least 85 mm instead of 187 mm. Lid not printed yet.
+- Firmware: battery and charger code removed. A mains failure now comes from a Home Assistant entity (substitution
+  `netspanning`), so emergency light and outage warning depend on Home Assistant. New: "Voedingsspanning te laag" (< 11 V).
+- Budget: prototype about EUR 400, series of 20 about EUR 1,444 (EUR 72 per node), 15 % contingency included. Part
+  prices of 2026-12-30; estimates for the central supply and the fuses in the rack.
+- Still needed outside the node: supply of at least 10 A, a fuse per cable in the rack, UPS status in Home Assistant.
+
 ## 2026-12-31: 3D-printed holder, Farnell order list
 
 - New folder `houder/`: OpenSCAD model, two STL files, overview image and manual (Dutch). Not printed or fitted yet.

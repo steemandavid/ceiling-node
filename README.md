@@ -1,10 +1,10 @@
 # Ceiling node
 
-A round 100 mm ESP32-S3 board for the ceiling, running ESPHome with Home Assistant. It covers an existing 70 mm ceiling hole that holds a siren and an 18650 battery shield.
+A round 100 mm ESP32-S3 board for the ceiling, running ESPHome with Home Assistant. It covers an existing 70 mm ceiling hole that holds a siren.
 
 ![Front and back](ceiling-node-v4/preview/1-print.png)
 
-> **Status: v4.9, not built or tested yet.** Checked on paper only (datasheets, ERC, DRC). The firmware compiles but has not run on hardware. This is not a certified smoke or burglar alarm.
+> **Status: v4.10, not built or tested yet.** Checked on paper only (datasheets, ERC, DRC). The firmware compiles but has not run on hardware. This is not a certified smoke or burglar alarm.
 
 ## Functions
 
@@ -13,7 +13,7 @@ A round 100 mm ESP32-S3 board for the ceiling, running ESPHome with Home Assista
 - Siren output, smoke detector contact input
 - RGB night light, white emergency light, dimmable status LED
 - IR transmitter and receiver
-- 13.8 V supply over CAT5e, polarity independent, with 18650 backup (cheap 5 V battery shield as charger, 12 V boost converter and low-battery cut-off on the board)
+- 13.8 V supply over CAT5e, polarity independent. Backup power is central: the supply sits behind a UPS, and Home Assistant tells the nodes when mains fails
 
 ## Contents
 

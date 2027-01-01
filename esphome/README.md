@@ -9,9 +9,9 @@
 
 Kopieer `secrets.example.yaml` naar `secrets.yaml` en vul je eigen waarden in. Een extra bestand voeg je toe met `packages:`.
 
-Gecompileerd met ESPHome 2026.12.2 op 30/12/2026. **Nog niet op hardware getest.**
+Gecompileerd met ESPHome 2026.12.2 op 01/01/2027 (v4.10). **Nog niet op hardware getest.**
 
-## Geheugen (gemeten bij het compileren)
+## Geheugen (gemeten bij het compileren van v4.9; v4.10 zonder CO2: 1,53 MB en 129 kB)
 
 | | Programma (van 8,1 MB per OTA-partitie) | Vast intern geheugen (van 342 kB) |
 |---|---|---|
@@ -35,9 +35,18 @@ Tijdens het draaien komt daar nog geheugen bij voor wifi, audio en het wekwoord.
 | IR-leds, IRM-H638T | `remote_transmitter`, `remote_receiver` |
 | HC-SR501, rookmelder, sirene | `gpio` |
 | Noodlicht, statusled | `ledc`, `monochromatic` |
-| Spanning net en accu | `adc` |
-| Accu afschakelen (GPIO10) | `gpio` switch, open drain |
-| Accu laden (GPIO16) | `gpio` switch, zie script `laden_bijwerken` |
+| Voedingsspanning | `adc` |
+| Netspanning aanwezig | `homeassistant` binary sensor, zie onder |
+
+## Stroomuitval via Home Assistant
+
+De voeding hangt achter de UPS, dus de node merkt niet zelf dat de netspanning wegvalt. Ze volgt de entiteit uit de substitutie `netspanning` (standaard `binary_sensor.netspanning`): **aan = netspanning aanwezig, uit = de UPS werkt op batterij**.
+
+- Deze entiteit bestaat nog niet. Koppel daarvoor de UPS aan Home Assistant (bijvoorbeeld met NUT) en maak er een template-sensor van.
+- Heeft de node nog geen toestand gekregen (de entiteit bestaat niet of is onbekend), dan gaat ze uit van normale werking.
+- Wordt de entiteit later onbekend, dan houdt de node de laatste toestand aan. Maak de template-sensor dus zo dat hij dan "aan" geeft.
+- Start een node tijdens de uitval opnieuw op, dan krijgt ze de toestand vanzelf opnieuw binnen zodra HA verbonden is.
+- Valt Home Assistant zelf uit, dan houdt de node de laatste toestand aan. Het noodlicht gaat dan niet vanzelf aan.
 
 ## Conflicten
 
@@ -49,5 +58,5 @@ Tijdens het draaien komt daar nog geheugen bij voor wifi, audio en het wekwoord.
 | Bluetooth-proxy en spraak delen radio en intern geheugen | Standaard uit; eerst op één node testen |
 | Geen echo-onderdrukking: wekwoord werkt slecht terwijl de luidspreker speelt | Hardware met één microfoon; beperking aanvaarden |
 | IR-ontvanger ziet de eigen IR-zender | Codes inleren terwijl de node niet zendt |
-| Op USB alleen is er geen 13,8 V: de node denkt dat de stroom uitvalt | Normaal bij testen op de werktafel |
+| Op USB alleen is er geen 13,8 V: de node meldt "Voedingsspanning te laag" | Normaal bij testen op de werktafel |
 | RGB-leds namen het RMT-geheugen van de IR-zender in | `rmt_symbols: 96` bij de RGB-leds |

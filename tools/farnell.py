@@ -7,9 +7,9 @@ from openpyxl.styles import Font, PatternFill, Alignment
 P = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'ceiling-node-v4', 'productie')
 # referenties, functie, bestelcode, fabrikant, type, specificatie, per print, nodig(2), bestellen(2), nodig(20), bestellen(20), reserve, opmerking
 R = [
- ('J1, J2, J3, J5, J6, J7, J9', 'Schroefklemmen: 13,8 V (2x), shield (2x), luidspreker, sirene, rookmelder', '2527545', 'CamdenBoss', 'CTBP3051/2',
-  '2-polig, steek 3,5 mm, 7 x 6,8 x 8,4 mm, gat 1,1 mm, 10 A, draad 24-18 AWG (hoogstens 1 mm²)', 7, 14, 20, 140, 150, '',
-  'Vervangt KF350-3.5-2P. Zelfde gatenpatroon en pendikte volgens beide tekeningen. Minstens 10 stuks. J3 en J9 staan tegen elkaar: samen plaatsen en dan pas solderen.'),
+ ('J1, J2, J5, J6, J7', 'Schroefklemmen: 13,8 V (2x), luidspreker, sirene, rookmelder', '2527545', 'CamdenBoss', 'CTBP3051/2',
+  '2-polig, steek 3,5 mm, 7 x 6,8 x 8,4 mm, gat 1,1 mm, 10 A, draad 24-18 AWG (hoogstens 1 mm²)', 5, 10, 10, 100, 110, '',
+  'Vervangt KF350-3.5-2P. Zelfde gatenpatroon en pendikte volgens beide tekeningen. Minstens 10 stuks.'),
  ('C1, C4', 'Buffer van de ingang en van de 12 V', '1850114', 'Panasonic', 'EEEFK1V101XP',
   '100 µF, 35 V, SMD, 6,3 x 7,7 mm, 105 °C', 2, 4, 5, 40, 45, '2611381 (Multicomp Pro MCVVT035M101EA6L, zelfde maat)',
   'Vervangt RVT1V101M0607. Let op de polariteit. Geen type van 8 mm nemen: dat past niet op de soldeervlakken.'),
@@ -21,7 +21,7 @@ R = [
   'zelfde sensor als SCD40-D-R2, op rol van 60 in plaats van 600', 1, 0, 0, 6, 6, '', 'Neem niet 3805716 (SCD40-D-R2): daar is de minimumafname 600. Voorkant, soldeervlak onderaan: hete lucht of kookplaat nodig.'),
 ]
 wb = Workbook(); w = wb.active; w.title = 'Farnell'
-w.append(['Ceiling node v4.9: te bestellen bij Farnell']); w['A1'].font = Font(bold=True, size=14)
+w.append(['Ceiling node v4.10: te bestellen bij Farnell']); w['A1'].font = Font(bold=True, size=14)
 w.append(['Bestelcodes en maten gecontroleerd op 30/12/2026 via zoekresultaten en fabrikantgegevens. De Farnell-site zelf was niet bereikbaar: voorraad, prijs en minimumafname nakijken in het winkelmandje.']); w['A2'].font = Font(italic=True)
 w.append([])
 w.append(['Referenties', 'Functie', 'Farnell-bestelcode', 'Fabrikant', 'Fabrikantnummer', 'Specificatie', 'Per print', 'Prototype: nodig (2 printen)', 'Prototype: bestellen', 'Serie: nodig (20 printen)', 'Serie: bestellen', 'Reserve', 'Opmerking'])
